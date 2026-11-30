@@ -4,6 +4,7 @@ from src.auth import current_user_email, logout, require_auth
 from src.db import init_db
 from src.database import using_cloud_database
 from src.ui import apply_premium_theme, hero
+from views.chat_journal import render as render_chat_journal
 from views.dashboard import render as render_dashboard
 from views.home import render as render_home
 from views.import_paper import render as render_paper
@@ -39,6 +40,7 @@ NAVIGATION={
     "↓  Import Replay":render_replay,
     "↓  Import Paper Log":render_paper,
     "≡  Journal":render_journal,
+    "◈  Chat Journal":render_chat_journal,
     "⌁  Strategy Lab":render_lab,
 }
 
