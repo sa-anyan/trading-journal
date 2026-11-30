@@ -1,0 +1,7 @@
+# Deploy the private ingestion service
+
+Run `pip install -r requirements-api.txt` and `uvicorn journal_api:app --host 0.0.0.0 --port 8000` on a separate HTTPS service. Set DATABASE_URL to the same PostgreSQL database as Streamlit, JOURNAL_OWNER_EMAIL to the authorised journal login, and JOURNAL_API_TOKEN to a randomly generated secret of at least 32 characters. Never commit these values. The database role must own the two chat tables (initialisation enables RLS and revokes anon/authenticated access). Test on a staging database first.
+
+Expose the API through a private authenticated ChatGPT tool/connector using the OpenAPI contract at /openapi.json, or a compatible MCP adapter. Confirm platform attachment support before enabling the image tool: original bytes must be transferred by a trusted runtime, not typed or reconstructed by the language model. If unavailable, the journal provides a manual attachment fallback. Do not put private data in this public repository.
+
+Smoke test: authenticate; append a synthetic observation with UUID; repeat the exact request and verify duplicate receipt; attach a test PNG and verify SHA-256; list events and open the Chat Journal view; attempt unauthenticated access and verify 401; attempt a close without execution and verify rejection. Existing imported trades remain separate; the new timeline does not yet feed the legacy analytics dashboard. Confirm the same owner email on both services. Remove synthetic test records in staging only.
