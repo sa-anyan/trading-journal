@@ -1,4 +1,6 @@
 import streamlit as st
+import plotly.graph_objects as go
+from src.journal_intelligence import assess_trade, schematic
 from src.auth import current_user_email
 from src.chat_journal import init_chat_db,list_events,list_assets,KINDS,attach_asset
 
@@ -23,6 +25,21 @@ def render():
             p=r["payload"]
             if p.get("analysis"): st.write(p["analysis"])
             if p.get("user_text"): st.write("User note: "+str(p["user_text"]))
+            if isinstance(p.get("facts"),dict):
+                assessment=assess_trade(p["facts"])
+                st.write(assessment["metrics"])
+                if assessment["next_question"]:
+                    st.info(assessment["next_question"])
+            if p.get("schematic"):
+                try:
+                    spec=schematic(p["schematic"])
+                    fig=go.Figure()
+                    for label,points in [("Approximate price path",spec["price_path"])]+[(line["timeframe"]+" "+line["label"],line["points"]) for line in spec["trendlines"]]:
+                        fig.add_scatter(x=[v[0] for v in points],y=[v[1] for v in points],mode="lines",name=label)
+                    fig.update_layout(title="AI schematic — not historical OHLC",xaxis=dict(visible=False),yaxis=dict(visible=False,autorange="reversed"))
+                    st.plotly_chart(fig,use_container_width=True,key="schematic-"+r["id"])
+                except (ValueError,KeyError,TypeError):
+                    st.warning("Invalid schematic specification")
             st.json(p,expanded=False)
             for a in list_assets(owner,r["id"]):
                 st.image(a["data"],caption=a["role"].title(),use_container_width=True)
