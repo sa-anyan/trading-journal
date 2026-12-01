@@ -1,3 +1,8 @@
+> **Superseded in part.** This page describes the v1 foundation from PR #4. The
+> v2 tool contract, the case/trade model and the Streamlit pages are described
+> in [architecture](architecture.md), [tool reference](tool-reference.md) and
+> [ChatGPT protocol](chatgpt-protocol.md). The v1 tables below remain in use.
+
 # Screenshot-based Trading Journal
 
 ## Backend foundation

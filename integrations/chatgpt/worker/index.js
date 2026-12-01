@@ -1,5 +1,6 @@
 import { tools, validateTool, JournalError } from '../core.js';
 import { page } from './page.js';
+import { PROTOCOL } from '../shared/protocol.js';
 
 const ORIGIN = 'https://trading-journal-tools.saanyan002.chatgpt.site';
 const GATEWAY = 'https://qsislwwqnayfczbdrucb.supabase.co/functions/v1/journal-gateway';
@@ -14,7 +15,11 @@ async function bridge(request, env, path, data) {
   if (!env.JOURNAL_GATEWAY_KEY) throw new JournalError('NOT_CONFIGURED', 'Journal connection is not configured.', 503);
   const response = await fetch(`${GATEWAY}/${path}`, { method: 'POST', headers: { Authorization: `Bearer ${env.JOURNAL_GATEWAY_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, ...identity(request), origin: ORIGIN }) });
   const result = await response.json().catch(() => null);
-  if (!response.ok || !result) throw new JournalError(result?.error?.code || 'BACKEND_ERROR', result?.error?.message || 'Journal service is unavailable.', response.status || 502);
+  if (!response.ok || !result) {
+    const error = new JournalError(result?.error?.code || 'BACKEND_ERROR', result?.error?.message || 'Journal service is unavailable.', response.status || 502);
+    error.details = result?.error?.details;
+    throw error;
+  }
   return result;
 }
 async function readJson(request, max = 7100000) {
@@ -45,8 +50,8 @@ export default {
         if (!rpc || rpc.jsonrpc !== '2.0' || typeof rpc.method !== 'string') return json({ jsonrpc: '2.0', id, error: { code: -32600, message: 'Invalid Request' } }, 400);
         if (rpc.method === 'notifications/initialized' || rpc.method === 'notifications/cancelled') return new Response(null, { status: 202 });
         let result;
-        if (rpc.method === 'server/discover') result = { supportedVersions: ['2026-07-28'], capabilities: { tools: {} }, _meta: { 'io.modelcontextprotocol/serverInfo': { name: 'trading-journal', version: '1.0.0' } } };
-        else if (rpc.method === 'initialize') result = { protocolVersion: '2025-11-25', capabilities: { tools: {} }, serverInfo: { name: 'trading-journal', version: '1.0.0' }, instructions: 'Save chart interpretations as draft journal entries and analyses. Do not infer executed trades or realised P&L. Read current revisions before updates. Use original image bytes only when the client provides authorised access; otherwise offer the private upload link.' };
+        if (rpc.method === 'server/discover') result = { supportedVersions: ['2026-07-28'], capabilities: { tools: {} }, _meta: { 'io.modelcontextprotocol/serverInfo': { name: 'trading-journal', version: '2.0.0' } } };
+        else if (rpc.method === 'initialize') result = { protocolVersion: '2025-11-25', capabilities: { tools: {} }, serverInfo: { name: 'trading-journal', version: '2.0.0' }, instructions: PROTOCOL };
         else if (rpc.method === 'ping') result = {};
         else if (rpc.method === 'tools/list') result = { tools };
         else if (rpc.method === 'tools/call') {
@@ -56,7 +61,7 @@ export default {
             const data = await bridge(request, env, 'call', { name: rpc.params.name, arguments: rpc.params.arguments ?? {} });
             result = { content: [{ type: 'text', text: JSON.stringify(data.result) }], structuredContent: { result: data.result } };
           } catch (error) {
-            result = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: error.code || 'INTERNAL_ERROR', message: error instanceof JournalError ? error.message : 'Journal service is unavailable.', connection_url: ORIGIN }) }] };
+            result = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: error.code || 'INTERNAL_ERROR', message: error instanceof JournalError ? error.message : 'Journal service is unavailable.', details: error instanceof JournalError ? error.details : undefined, connection_url: ORIGIN, retry_hint: 'Database mutations are atomic. Retrying with the same request_id is safe and never duplicates a record.' }) }] };
           }
         } else return json({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } });
         return json({ jsonrpc: '2.0', id, result });
