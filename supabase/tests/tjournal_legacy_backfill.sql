@@ -59,7 +59,7 @@ do $$
 declare r jsonb;
 begin
   r := public.journal_tool('00000000-0000-4000-8000-0000000000c3', 'list_open_positions', '{}', null);
-  if jsonb_array_length(r -> 'data' -> 'positions') <> 1 then raise exception 'FAILED: open positions %', r; end if;
+  if jsonb_array_length(r -> 'data' -> 'items') is distinct from 1 then raise exception 'FAILED: open positions %', r; end if;
 end $$;
 
 select 'passed' as tjournal_legacy_backfill;

@@ -6,14 +6,14 @@ from src.database import using_cloud_database
 from src.ui import apply_premium_theme, hero
 from views.dashboard import render as render_dashboard
 from views.home import render as render_home
-from views.import_paper import render as render_paper
-from views.import_replay import render as render_replay
 from views.journal import render as render_journal
 from views.lab import render as render_lab
 from views.strategy import render as render_strategy
+from views import (tj_accounts, tj_command, tj_imports, tj_journal, tj_lessons, tj_observations,
+                   tj_psychology, tj_quality, tj_research, tj_strategy)
 
 st.set_page_config(
-    page_title="Trading Journal",
+    page_title="T-Journal",
     page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -27,22 +27,35 @@ if not require_auth():
 init_db()
 
 hero(
-    "Trading Journal",
-    "A strategy research lab for discovering where your edge works — and where it does not.",
-    "Replay • Paper Trading • Strategy Intelligence",
+    "T-Journal",
+    "ChatGPT reads your charts and your words. T-Journal stores, validates and calculates.",
+    "Journal • Strategy Intelligence • Research",
 )
 
 NAVIGATION={
-    "⌂  Home":render_home,
-    "◈  Dashboard":render_dashboard,
-    "◇  Strategy Builder":render_strategy,
-    "↓  Import Replay":render_replay,
-    "↓  Import Paper Log":render_paper,
-    "≡  Journal":render_journal,
-    "⌁  Strategy Lab":render_lab,
+    "⌂  Command Centre":tj_command.render,
+    "◎  Observations":tj_observations.render,
+    "≡  Trade Journal":tj_journal.render,
+    "◇  Strategy Intelligence":tj_strategy.render,
+    "⌁  Research Lab":tj_research.render,
+    "☯  Psychology":tj_psychology.render,
+    "▣  Account Intelligence":tj_accounts.render,
+    "✎  Lessons":tj_lessons.render,
+    "✓  Data Quality":tj_quality.render,
+    "↓  Imports":tj_imports.render,
+}
+# The original replay/paper research app stays available unchanged.
+LEGACY={
+    "Home (legacy)":render_home,
+    "Dashboard (legacy)":render_dashboard,
+    "Strategy Builder (legacy)":render_strategy,
+    "Journal (legacy)":render_journal,
+    "Strategy Lab (legacy)":render_lab,
 }
 
-choice=st.sidebar.radio("Navigate",list(NAVIGATION.keys()))
+section=st.sidebar.radio("Workspace",["T-Journal","Legacy replay lab"],horizontal=True)
+pages=NAVIGATION if section=="T-Journal" else LEGACY
+choice=st.sidebar.radio("Navigate",list(pages.keys()))
 st.sidebar.divider()
 st.sidebar.subheader("ChatGPT journal tools")
 st.sidebar.link_button(
@@ -67,4 +80,4 @@ else:
     st.sidebar.caption("Database · SQLite local")
 if st.sidebar.button("Sign out",use_container_width=True):
     logout()
-NAVIGATION[choice]()
+pages[choice]()
