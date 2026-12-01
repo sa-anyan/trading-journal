@@ -3,8 +3,10 @@
 ## Backend foundation
 
 The Supabase project is `qsislwwqnayfczbdrucb` (`trading-journal`, London).
-The migration in `supabase/migrations/` adds a backend for a ChatGPT integration.
-It does not install a plugin or replace the existing Streamlit screens.
+The migrations in `supabase/migrations/` provide the backend for the private
+ChatGPT plugin at https://trading-journal-tools.saanyan002.chatgpt.site.
+The site displays the new journal records; existing Streamlit screens still use
+the legacy tables. See `integrations/chatgpt/README.md` for connection and deployment.
 
 The user requested a clean start on 1 December 2026. The one-time reset clears
 the legacy journal records, keeping the Supabase project and sign-in accounts.
@@ -18,7 +20,7 @@ Database checks in `supabase/tests/journal_foundation.sql` exercise ownership,
 cross-user links, image metadata paths, duplicate requests, revision conflicts,
 anonymous access and separate currency summaries. They run in a transaction and
 roll back their fixtures. They do not test ChatGPT file transfer or actual image
-upload/download, which depend on the integration that is still to be built.
+upload/download or transfer of arbitrary ChatGPT attachments.
 
 | Record | Purpose |
 | --- | --- |
@@ -29,7 +31,7 @@ upload/download, which depend on the integration that is still to be built.
 
 All four tables enforce ownership using Supabase Auth and row-level security.
 Composite foreign keys prevent linking another user's strategy or journal entry.
-Screenshots use `<owner UUID>/<entry UUID>/<random filename>` paths. Uploads are
+Screenshots use `<owner UUID>/<entry UUID>/<content hash>.<extension>` paths. Uploads are
 limited to PNG, JPEG and WebP images up to 20 MiB; originals cannot be overwritten
 through the authenticated Storage API. A future deletion tool must remove Storage
 objects before deleting their entry; deleting metadata does not delete file bytes.
@@ -43,7 +45,8 @@ up the existing record on a uniqueness conflict instead of creating a duplicate.
 
 1. The user attaches a chart screenshot to ChatGPT with any trade context.
 2. ChatGPT describes the chart and identifies uncertain or unreadable fields.
-3. A tool creates a draft entry and transfers the original image to private storage.
+3. A tool creates a draft entry. The original image can be attached through the
+   private upload page, or through a tool if the client has authorised access to its bytes.
 4. ChatGPT saves its observations and links the entry to an existing strategy, or
    creates a versioned strategy when the user asks for one.
 5. Later screenshots and notes update the same entry using its ID and revision.
@@ -53,31 +56,41 @@ Chart interpretation is saved separately from execution facts. Unknown values st
 null. A chart alone must not imply that an order filled, a position closed, or a
 profit was realised. Entries default to draft. `journal_dashboard()` includes P&L
 only for confirmed trade records with reported P&L and groups totals by currency.
-It never adds USD and GBP amounts together.
+It never adds USD and GBP amounts together. The gateway uses the server-only
+`journal_gateway_summary()` aggregate with the resolved owner ID.
 
-## First MCP tool contract (planned)
+## Published MCP tool contract
 
 | Tool | Behaviour |
 | --- | --- |
+| `get_connection_status` | Check whether this ChatGPT identity is linked to a journal account |
 | `create_journal_entry` | Save a draft with optional symbol, timeframe, strategy, notes and request ID |
 | `update_journal_entry` | Update a record by ID and expected revision; report stale updates |
 | `list_journal_entries` | Filter and paginate the caller's entries |
 | `get_journal_entry` | Return entry, strategy, image references and analysis history |
-| `attach_chart_image` | Transfer an authorised attachment, validate the image and save private storage metadata |
+| `attach_chart_image` | Save original image bytes as base64 (up to 5 MiB), inspect file signatures and prevent duplicate files |
+| `get_chart_upload_link` | Return the private upload page for an entry (up to 20 MiB) |
 | `add_chart_analysis` | Append observations, uncertainties and model provenance |
 | `create_strategy` / `list_strategies` | Create a named version or find existing definitions |
-| `get_dashboard_summary` | Call the caller-scoped `journal_dashboard()` RPC |
+| `get_dashboard_summary` | Read counts and confirmed results grouped by currency |
 
-These names describe the next integration, not installed callable tools.
-The deployed MCP service must authenticate callers and use their Supabase identity
-for RLS. A ChatGPT user ID is not automatically a Supabase Auth user ID. Account
-linking is required; never trust an `owner_id` supplied in tool arguments.
+Sites has published the plugin and reports it already installed. Its tools were
+not available in the authoring chat; start a fresh chat with Trading Journal Tools
+enabled if needed. No deletion tools are exposed.
+
+Sites supplies the authenticated caller identity. The gateway links it to an
+existing verified Supabase account by matching verified email, or through an
+explicit sign-in form. Tool arguments cannot choose an owner. The server-only
+Edge Function uses its built-in service-role credential, so every journal query
+and mutation is explicitly scoped to the resolved owner. Native authenticated
+Data API clients remain protected by per-user RLS.
 
 ChatGPT attachments also require an explicit authorised file-transfer capability.
-Seeing an image in a conversation does not give an arbitrary MCP server its bytes
-or a permanent download URL. Verify the selected host's file support and implement
-that transfer before promising screenshot ingestion. Do not store expiring chat
-attachment URLs as the journal's image archive.
+Seeing an image in a conversation does not give a hosted MCP server its bytes
+or a permanent download URL. Automatic transfer of arbitrary chat attachments has
+not been verified. Use the private upload page when the client cannot supply
+original bytes. Do not fabricate base64 or store expiring chat attachment URLs
+as the journal's permanent image archive.
 
 The existing Streamlit screens continue to use the legacy CSV-backed tables.
 They need an adapter or updated screens before they can display the new records.
