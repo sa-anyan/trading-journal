@@ -44,6 +44,22 @@ NAVIGATION={
 
 choice=st.sidebar.radio("Navigate",list(NAVIGATION.keys()))
 st.sidebar.divider()
+st.sidebar.subheader("ChatGPT journal tools")
+st.sidebar.link_button(
+    "Connect journal account",
+    "https://trading-journal-tools.saanyan002.chatgpt.site",
+    use_container_width=True,
+)
+st.sidebar.link_button(
+    "Open ChatGPT plugin",
+    "https://chatgpt.com/plugins/plugin_asdk_app_sites_75e2974033a481918d18c564d029a84c",
+    use_container_width=True,
+)
+st.sidebar.caption(
+    "Link your journal on the connection page, then enable Trading Journal Tools "
+    "in ChatGPT to save chart notes and screenshots."
+)
+st.sidebar.divider()
 st.sidebar.caption("Signed in · " + str(current_user_email()))
 if using_cloud_database():
     st.sidebar.caption("Database · PostgreSQL cloud")
