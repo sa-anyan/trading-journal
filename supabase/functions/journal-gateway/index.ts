@@ -1,4 +1,5 @@
 import { createJournal, JournalError, validate, validateTool } from './core.js';
+import { ASSET_ROLES } from './shared/schemas.js';
 
 const url = Deno.env.get('SUPABASE_URL')!;
 const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -66,7 +67,9 @@ Deno.serve(async request => {
       const owner = await linkedOwner(subject!, request.headers.get('X-Journal-Email') || '');
       // Check ownership before accepting a large upload.
       await journal.entry(owner, id);
-      return json({ result: await journal.attach(owner, id, await readBounded(request, 20971520), filename) });
+      const role = requestUrl.searchParams.get('role') || 'original_chart';
+      validate({ type: 'string', enum: ASSET_ROLES }, role, 'role');
+      return json({ result: await journal.attach(owner, id, await readBounded(request, 20971520), filename, '', { upload_source: 'private_upload_page', role }) });
     }
     if (Number(request.headers.get('content-length') || 0) > 29000000) return json({ error: 'REQUEST_TOO_LARGE' }, 413);
     const body = new TextDecoder().decode(await readBounded(request, 7100000));
@@ -98,7 +101,7 @@ Deno.serve(async request => {
     if (data.origin !== 'https://trading-journal-tools.saanyan002.chatgpt.site') throw new JournalError('UNAUTHORISED', 'Invalid journal site.', 403);
     return json({ result: await journal.call(owner, data.name, data.arguments, data.origin) });
   } catch (error) {
-    if (error instanceof JournalError) return json({ error: { code: error.code, message: error.message } }, error.status);
+    if (error instanceof JournalError) return json({ error: { code: error.code, message: error.message, details: (error as any).details } }, error.status);
     return json({ error: { code: 'INTERNAL_ERROR', message: 'Journal service is temporarily unavailable.' } }, 500);
   }
 });
