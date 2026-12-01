@@ -43,3 +43,17 @@ def add_asset(event_id:str,body:Asset):
         return attach_asset(OWNER,event_id,body.role,body.mime,base64.b64decode(body.data_base64,validate=True))
     except (ValueError,binascii.Error) as exc:
         raise HTTPException(400,str(exc))
+
+
+from src.journal_intelligence import assess_trade, performance, schematic
+
+@app.post("/intelligence/completeness",dependencies=[Depends(auth)],operation_id="assess_trade_completeness")
+def completeness(facts:dict):
+    return assess_trade(facts)
+
+@app.post("/intelligence/schematic",dependencies=[Depends(auth)],operation_id="validate_chart_schematic")
+def validate_schematic(spec:dict):
+    try:
+        return schematic(spec)
+    except (ValueError,KeyError,TypeError) as exc:
+        raise HTTPException(400,str(exc))
