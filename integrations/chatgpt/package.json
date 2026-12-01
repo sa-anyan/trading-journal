@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.js",
-    "sync": "node scripts/sync-shared.mjs"
+    "sync": "node scripts/sync-shared.mjs",
+    "docs": "node scripts/tool-reference.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
