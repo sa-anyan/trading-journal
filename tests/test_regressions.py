@@ -31,6 +31,8 @@ class RegressionTests(unittest.TestCase):
         frame=parse_replay_csv(io.StringIO(CSV.replace('110,1,10,10,1','110,1,not-a-result,,1')))
         self.assertIsNone(frame.iloc[0].net_pnl)
         self.assertTrue(math.isnan(metrics(frame)['Net P&L']))
+        self.assertTrue(math.isnan(metrics(frame)['Max drawdown']))
+        self.assertTrue(math.isnan(metrics(frame)['Avg winner']))
         self.assertEqual(enrich_time_fields(frame).iloc[0].trade_result,'Unknown')
 
     def test_first_loss_drawdown_and_missing_outcomes(self):
@@ -41,7 +43,9 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(result['Win rate'],50)
 
     def test_all_winning_profit_factor_is_undefined(self):
-        self.assertTrue(math.isnan(metrics(pd.DataFrame({'net_pnl':[10],'return_pct':[1]}))['Profit factor']))
+        result=metrics(pd.DataFrame({'net_pnl':[10],'return_pct':[1]}))
+        self.assertTrue(math.isnan(result['Profit factor']))
+        self.assertTrue(math.isnan(result['Avg loser']))
 
     def test_sqlite_roundtrip_and_duplicate_receipt(self):
         engine=create_engine('sqlite:///:memory:')

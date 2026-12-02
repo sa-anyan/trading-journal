@@ -41,9 +41,9 @@ def metrics(df: pd.DataFrame) -> dict:
         "Avg trade": pnl.mean() if len(pnl) else np.nan,
         "Avg return %": ret.mean() if len(ret) else np.nan,
         "Profit factor": gross_profit / gross_loss if gross_loss else np.nan,
-        "Max drawdown": drawdown.min() if len(drawdown) else 0,
-        "Avg winner": wins.mean() if len(wins) else 0,
-        "Avg loser": losses.mean() if len(losses) else 0,
+        "Max drawdown": drawdown.min() if len(pnl) else np.nan,
+        "Avg winner": wins.mean() if len(wins) else np.nan,
+        "Avg loser": losses.mean() if len(losses) else np.nan,
     }
 
 
