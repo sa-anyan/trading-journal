@@ -24,6 +24,14 @@ def strategy_filter(df, prefix=""):
     options=["All"]+sorted(data["source_type"].dropna().unique().tolist())
     source=st.selectbox("Data source",options,key=f"{prefix}_source")
     if source!="All": data=data[data["source_type"]==source]
+    if "pnl_currency" in data.columns:
+        currencies=data["pnl_currency"].fillna("Unknown").unique().tolist()
+        if len(currencies)>1:
+            currency=st.selectbox("Result currency",["Choose currency"]+sorted(currencies),key=f"{prefix}_currency")
+            if currency=="Choose currency":
+                st.info("Select one result currency before combining historical monetary results.")
+                return data.iloc[0:0]
+            data=data[data["pnl_currency"].fillna("Unknown")==currency]
     return data
 
 def version_selector(key):

@@ -1,0 +1,49 @@
+name: T-Journal verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_DB: tjournal_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["55432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      rest:
+        image: postgrest/postgrest@sha256:5ce030c153500fe90ba157da4da8ba99ab51d3bc7b95e071bd0b544b67a632f7
+        env:
+          PGRST_DB_URI: postgres://postgres@postgres:5432/tjournal_test
+          PGRST_DB_SCHEMAS: public
+          PGRST_DB_ANON_ROLE: anon
+          PGRST_JWT_SECRET: tjournal-synthetic-staging-key-not-a-production-credential
+        ports: ["55433:3000"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: pip install --require-hashes -r requirements.lock
+      - run: npm ci --prefix integrations/chatgpt
+      - run: python scripts/sync_journal_gateway.py && git diff --exit-code -- integrations/chatgpt/core.js integrations/chatgpt/edge.ts integrations/chatgpt/domain
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: python scripts/test_postgres.py
+        env:
+          TJOURNAL_TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:55432/tjournal_test
+      - run: |
+          python - <<'PY'
+          import psycopg
+          with psycopg.connect('postgresql://postgres@127.0.0.1:55432/tjournal_test',autocommit=True) as c:
+              c.execute("insert into auth.users(id,email) values ('00000000-0000-4000-8000-000000001001','acceptance-a@example.invalid'),('00000000-0000-4000-8000-000000001002','acceptance-b@example.invalid')")
+              c.execute("notify pgrst, 'reload schema'")
+          PY
+      - run: npm test --prefix integrations/chatgpt
+        env:
+          TJOURNAL_TEST_REST_URL: http://127.0.0.1:55433
+      - run: npm run build --prefix integrations/chatgpt

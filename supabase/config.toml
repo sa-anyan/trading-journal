@@ -1,0 +1,5 @@
+project_id = "trading-journal"
+
+[functions.journal-gateway]
+# This server-to-server endpoint checks its own high-entropy bridge credential.
+verify_jwt = false

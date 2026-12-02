@@ -1,0 +1,10 @@
+import { build } from 'esbuild';
+import { mkdir, copyFile, readFile } from 'node:fs/promises';
+await mkdir('dist/server', { recursive: true });
+await mkdir('dist/.openai', { recursive: true });
+await build({ entryPoints: ['worker/index.js'], bundle: true, format: 'esm', platform: 'browser', target: 'es2022', outfile: 'dist/server/index.js' });
+await copyFile('.openai/hosting.json', 'dist/.openai/hosting.json');
+const source = await readFile('dist/server/index.js', 'utf8');
+const module = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+if (typeof module.default?.fetch !== 'function') throw Error('Invalid Worker artifact');
+console.log('Worker built and validated');

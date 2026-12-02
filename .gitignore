@@ -6,3 +6,9 @@ data/journal.db
 data/*.db
 .streamlit/secrets.toml
 .env
+supabase/.temp/
+integrations/chatgpt/node_modules/
+integrations/chatgpt/dist/
+integrations/chatgpt/.test-artifacts/
+backups/
+*.dump

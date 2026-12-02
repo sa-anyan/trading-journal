@@ -37,12 +37,19 @@ def _allowed_emails():
 
 
 def auth_client():
+    cached = st.session_state.get("supabase_auth_client")
+    if cached is not None:
+        return cached
     url = _secret("SUPABASE_URL", DEFAULT_SUPABASE_URL)
     key = _secret(
         "SUPABASE_PUBLISHABLE_KEY",
         DEFAULT_SUPABASE_PUBLISHABLE_KEY,
     )
-    return create_client(url, key)
+    client = create_client(url, key)
+    if st.session_state.get("auth_access_token") and st.session_state.get("auth_refresh_token"):
+        client.auth.set_session(st.session_state["auth_access_token"], st.session_state["auth_refresh_token"])
+    st.session_state["supabase_auth_client"] = client
+    return client
 
 
 def is_authenticated():
@@ -59,6 +66,7 @@ def _clear_auth():
         "auth_user_id",
         "auth_access_token",
         "auth_refresh_token",
+        "supabase_auth_client",
     ):
         st.session_state.pop(key, None)
 
@@ -180,7 +188,21 @@ def _render_login_page():
 
 def require_auth():
     if is_authenticated():
-        return True
+        if current_user_email() not in _allowed_emails():
+            _clear_auth()
+        else:
+            try:
+                client = auth_client()
+                user = client.auth.get_user().user
+                session = client.auth.get_session()
+                if not user or not session or str(user.id) != st.session_state.get("auth_user_id"):
+                    raise ValueError("Session identity mismatch")
+                st.session_state["auth_access_token"] = session.access_token
+                st.session_state["auth_refresh_token"] = session.refresh_token
+                return True
+            except Exception:
+                _clear_auth()
+                st.info("Your journal session has ended. Sign in again to continue.")
 
     _render_login_page()
 
