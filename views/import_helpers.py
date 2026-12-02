@@ -25,9 +25,13 @@ def save_form(trades,symbol,source_type,source_file,prefix,version_id,chosen):
         group=c2.text_input("Group / industry",value=inferred["group_name"])
         name=c3.text_input("Instrument name",value=inferred["instrument_name"])
         notes=st.text_area("Session notes")
+        currency=st.text_input("Result currency (leave empty if unknown)",value="USD" if source_type=="Replay" else "",max_chars=3)
         save=st.form_submit_button("Save session",type="primary")
 
     if save:
+        if currency and (len(currency.strip())!=3 or not currency.strip().isalpha()):
+            st.error("Use a three-letter currency code or leave it unknown.")
+            return
         added,skipped=save_session({
             "strategy_version_id":int(version_id),
             "strategy":chosen.strategy,
@@ -40,5 +44,6 @@ def save_form(trades,symbol,source_type,source_file,prefix,version_id,chosen):
             "group_name":group.strip() or "Unclassified",
             "instrument_name":name.strip() or symbol,
             "source_type":source_type,
+            "pnl_currency":currency.strip().upper() or None,
         },trades)
         st.success(f"Saved {added} trade(s). {skipped} duplicate(s) skipped.")

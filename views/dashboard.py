@@ -15,6 +15,14 @@ def render():
     if data.empty:
         st.info("Create a strategy and import TradingView data to begin.")
         return
+    if "pnl_currency" in data and data["pnl_currency"].isna().all():
+        st.warning("Historical result currency is unknown. Monetary totals are withheld; original rows remain available in the historical journal.")
+        st.dataframe(data,hide_index=True,use_container_width=True)
+        return
+    if data["net_pnl"].isna().all():
+        st.info("No account-currency P&L is established for these records. Unknown results are not counted as zero or breakeven.")
+        st.dataframe(data,hide_index=True,use_container_width=True)
+        return
 
     data=enrich_time_fields(data).sort_values("exit_time").copy()
 

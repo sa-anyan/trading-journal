@@ -13,20 +13,21 @@ def render():
         st.info("Import trades first.")
         return
 
-    data=enrich_time_fields(data)
+    data=enrich_time_fields(data).sort_values("exit_time")
     rows=[]
-    for key,group in data.groupby(["strategy","version"]):
-        strategy,version=key
+    for key,group in data.groupby(["strategy","version","pnl_currency"],dropna=False):
+        strategy,version,currency=key
         result=metrics(group)
         rows.append({
             "strategy":strategy,
             "version":version,
+            "currency":currency,
             "trades":result["Trades"],
             "win_rate":result["Win rate"],
-            "net_pnl":result["Net P&L"],
+            "net_pnl":result["Net P&L"] if pd.notna(currency) else None,
             "avg_return_pct":result["Avg return %"],
-            "profit_factor":result["Profit factor"],
-            "max_drawdown":result["Max drawdown"],
+            "profit_factor":result["Profit factor"] if pd.notna(currency) else None,
+            "max_drawdown":result["Max drawdown"] if pd.notna(currency) else None,
         })
 
     comparison=pd.DataFrame(rows)

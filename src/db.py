@@ -19,6 +19,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    inspect,
     select,
     update,
 )
@@ -83,6 +84,7 @@ sessions = Table(
     Column("group_name", Text, default=""),
     Column("instrument_name", Text, default=""),
     Column("source_type", Text, default="Replay"),
+    Column("pnl_currency", String(3)),
 )
 
 trades = Table(
@@ -132,6 +134,9 @@ trades = Table(
 def init_db():
     """Create missing tables without deleting existing data."""
     metadata.create_all(ENGINE)
+    if ENGINE.dialect.name == "sqlite" and "pnl_currency" not in {c["name"] for c in inspect(ENGINE).get_columns("sessions")}:
+        with ENGINE.begin() as connection:
+            connection.exec_driver_sql("ALTER TABLE sessions ADD COLUMN pnl_currency VARCHAR(3)")
 
     # Create case-insensitive strategy-name uniqueness where supported.
     with ENGINE.begin() as connection:
@@ -291,6 +296,8 @@ def get_strategy_version(strategy_version_id):
 
 TRADE_COLUMNS = [
     "trade_uid",
+    "trade_notes",
+    "followed_rules",
     "trade_number",
     "symbol",
     "direction",
@@ -373,6 +380,7 @@ def save_session(meta, trade_frame):
                 group_name=meta.get("group_name", ""),
                 instrument_name=meta.get("instrument_name", ""),
                 source_type=meta.get("source_type", "Replay"),
+                pnl_currency=meta.get("pnl_currency") or None,
             )
         )
         session_id = session_result.inserted_primary_key[0]
@@ -440,6 +448,7 @@ def load_trades():
                 "Replay",
             ).label("source_type"),
             sessions.c.strategy_version_id,
+            sessions.c.pnl_currency,
         )
         .join(sessions, trades.c.session_id == sessions.c.id)
         .order_by(trades.c.entry_time)

@@ -60,7 +60,8 @@ test('summary uses a server-only aggregate with the resolved owner', async () =>
 });
 test('image content is checked rather than trusting filename extensions', () => {
   assert.throws(() => imageType(new TextEncoder().encode('<script>alert(1)</script>')), { code: 'INVALID_IMAGE' });
-  assert.deepEqual(imageType(Uint8Array.from([137,80,78,71,13,10,26,10])), ['image/png', 'png']);
+  assert.deepEqual(imageType(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jWZ0AAAAASUVORK5CYII=','base64')), ['image/png', 'png']);
+  assert.throws(()=>imageType(Uint8Array.from([137,80,78,71,13,10,26,10])),{code:'INVALID_IMAGE'});
 });
 test('optional trade facts can be cleared and no deletion tool is exposed', () => {
   validateTool('update_journal_entry', { entry_id: entryId, expected_revision: 1, changes: { strategy_id: null, net_pnl: null } });

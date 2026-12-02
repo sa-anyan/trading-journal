@@ -23,3 +23,4 @@ def render():
     ]
     cols=[c for c in cols if c in data.columns]
     st.dataframe(data[cols],use_container_width=True,hide_index=True)
+    st.download_button("Export historical records as JSON",data.to_json(orient="records",date_format="iso"),file_name="historical-journal.json",mime="application/json")

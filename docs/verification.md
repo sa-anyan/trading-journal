@@ -1,0 +1,125 @@
+# Verification and release status — 2 December 2026
+
+## Status boundaries
+
+| Capability | Implemented | Runtime tested | Integrated | Deployment |
+| --- | --- | --- | --- | --- |
+| Canonical cases, immutable events, strategy locking, revisions/retries | Yes | Real PostgreSQL/PostgREST and Node | Same owner-scoped gateway | Supabase migration and Edge v3 live |
+| Deterministic money, fills, partial exits, risk, grouped performance | Yes | Numerical fixtures and relational lifecycle | Gateway and dashboard adapter | Backend live; new Streamlit UI pending host update |
+| Retrieval/completeness and targeted questions | Yes | Lifecycle and real REST tests | MCP assessment contract | Server live; expanded native chat discovery needs fresh conversation |
+| Original image transfer and integrity retry | Yes | Controlled fixture plus live private Storage smoke | Existing native ChatGPT attachment tool | Live; arbitrary chat photo auto-transfer unverified |
+| Schematics, original/outcome comparison | Yes | Geometry/renderer tests; saved schematic in REST acceptance | Same analyses/assets; Streamlit detail | Backend live; Streamlit presentation not yet deployed |
+| Research/ATR/behaviour/mentorship/account snapshots | Yes, with documented bounds | Domain tests and account snapshot REST acceptance | Case events/analyses and MCP | Backend live; no authorised market provider |
+| Historical import/archive compatibility | Yes | Python regression tests; migration baseline preservation | Existing archive preserved; no automatic execution promotion | Source tested; new UI/import changes pending host update |
+| Private Site/expanded 31-tool definitions | Yes | Worker build/discovery fixtures; old native tools live smoke | Existing Site identity and secret retained | Site version 2 succeeded |
+| Public/multiuser product distribution | Partial foundations | Cross-owner security tests only | Owner-private deployment | Pending separate product rollout |
+
+The current authoring conversation still exposes the original 11 native tool
+schemas. New handlers are deployed and were exercised locally through the exact
+shared gateway against real PostgreSQL/PostgREST; they were not all invoked through
+a newly refreshed production ChatGPT tool surface. Start a fresh enabled chat to
+discover them. A direct service-access probe of /mcp returned 401 at the platform
+boundary; it did not establish production discovery. Native authorised tools work.
+
+## Completed checks
+
+- **47 Node tests passed, zero skipped**, with the loopback real REST integration
+  enabled. Includes fixed-point long/short arithmetic, weighted fills and partial
+  exits, unknown costs/FX, reported versus monetary R, currency/mode isolation,
+  zero-denominator statistics, first-loss drawdown, lifecycle conflicts,
+  original-stop/reasoning preservation, typed schemas, missing-fact questioning,
+  provider unavailability, OHLC ambiguity, pre-decision ATR and seeded research.
+- The relational acceptance test registers/locks a strategy, creates account and
+  instrument context, saves a case and original, validates a schematic, records
+  observation/plan/confirmation/fills/stop/partial/full close/review, retries safely,
+  checks net 157 versus R 1.57/reported 2R, and proves a later case relabel cannot
+  rewrite the frozen execution grouping. Concurrent stale writes conflict.
+- Upload outage preserves the case and failed attempt. A retry stores the original;
+  duplicate bytes do not duplicate assets; changed stored bytes fail integrity.
+- Native Edge tests verify server-validated JWT identity, forged subject rejection,
+  unlinked account denial, no native relinking, owner rate limit and private assets.
+- **15 Python tests passed**, including one AppTest test rendering 14 intelligence
+  sections, replay/paper missing values, date parsing, CSV/XLSX provenance and
+  timezone mapping, SQLite persistence/dedup/currency, legacy strategy locking,
+  owner JWT adapter and per-session authentication/logout.
+- Exact historical migration chain plus the new migration passed PostgreSQL 17
+  transaction, RLS, cross-user, immutable-history, strategy-lock, permission and
+  preservation checks before production application.
+- Synthetic staging custom-format backup restored into a separate database; the
+  baseline reasoning and immutable event history were present.
+- Worker build/export validation and source-mirror equality passed. CI is defined
+  with pinned images and hashed Python dependencies; see the PR's actual Actions
+  run for its hosted result rather than assuming local success proves CI success.
+
+## Production evidence
+
+Migration 20261202122947_intelligence_domain and journal-gateway **v3** are live.
+Private Site source commit: ba61b142d4cbae9b721984645dfe38f217185dee.
+Deployment appgdep_6b101075b8d48191abaecfaf68522035 succeeded with MCP enabled.
+Audience stayed owner-only; no credentials were rotated or exposed in source.
+
+Before/after hashes of all pre-existing entry/strategy/analysis/attachment columns
+matched exactly: **8 entries, 1 strategy, 3 analyses, 0 attachments** at migration.
+The live smoke then added one clearly labelled, non-trading diagnostic case and
+one 68-byte PNG. The retry downloaded the stored bytes in the gateway and verified
+SHA-256 equality without duplication. The diagnostic was archived through the
+transactional event RPC and retained; no historical record or file was deleted.
+It has no execution or P&L and contributes nothing to verified performance.
+Connection status returned connected: true after deployment. Summary still showed
+zero eligible actual positions/results, rather than fabricating an example trade.
+
+All Supabase security/performance/health checks completed. The only warning was
+the pre-existing disabled leaked-password protection setting; remediation is in
+the operations guide. No new security warning was reported.
+
+## Acceptance mapping
+
+| Requested acceptance | Evidence / remaining boundary |
+| --- | --- |
+| Strategy registration/retrieval/versioning | Real REST draft/lock/retrieval; locked definition guard |
+| Original asset transfer/retrieval | Live authorised base64 upload and checksum-verifying retry; private fallback implemented; user photo fallback UI not manually exercised this release |
+| Chart intelligence/reconstruction | Stored schematic and renderer tests; no fabricated OHLC; new production Streamlit screen pending |
+| Intelligent follow-up | Targeted question, partial actual facts and clarify tests; context retrieved before asking |
+| Explicit execution | Real lifecycle confirmation without inferred fills; unconfirmed SQL mutations rejected |
+| Stop modification | Original stop retained while current stop changed to actual-fill breakeven |
+| Outcome metrics | Reconciled partial/full close and independent expected monetary/R assertions |
+| Forward testing | Outcome roles and append-only conditional reviews implemented; real user's outcome-image workflow pending |
+| 2R/3R/5R research | Hypothetical expectancy/frequency and supplied OHLC simulations tested; no connected provider for independent empirical market history |
+| Security | RLS/owner/JWT/asset/cross-link tests; owner-private Site |
+| Reliability | Duplicate request and hash recovery; concurrent stale-write conflict |
+| Legacy compatibility | Baseline hashes preserved, historical schema replay and parser/archive regression checks |
+
+## Known limitations and remaining work
+
+- Streamlit production remains on its configured older branch until the reviewed
+  code is selected/merged and its host redeployed. AppTest is not manual browser
+  acceptance of a live signed-in dashboard.
+- No authorised market data/broker provider, automatic broker reconciliation,
+  official prop compliance certification, broker orders or background trading.
+- Chart interpretation/coaching is performed by ChatGPT through tools. There is no
+  independently running model worker or scheduled automatic review job.
+- Screenshot-only paths are approximate. Calibrated geometry is not independent
+  verified OHLC. Exact excursions, pre-decision values and favourable intrabar order
+  cannot be inferred from unseen price history.
+- Arbitrary ChatGPT attachment bytes are platform dependent. The private authorised
+  upload fallback is required when byte transfer is absent.
+- Preferences/session storage is present, but no editing UI/tool is provided yet;
+  default analytics timezone is UTC and sessions remain unclassified unless an
+  authorised owner configuration supplies definitions. Historical parser session
+  labels retain their older fixed-clock limitations.
+- New views list the latest 100 cases. Tools paginate histories/search; performance
+  scans at most 10,000 cases and discloses truncation. Case exports contain bounded
+  histories/asset metadata and flag truncation; original bytes are separate. No
+  unlimited bulk archive export or portable full-state import exists yet.
+- Workbook imports preserve raw rows/mapping/checksum in the historical archive,
+  not a second copy of original XLSX bytes. Legacy importer accounting uses older
+  floating-point columns and is not silently treated as verified decimal execution.
+- Configured prop rules need accurate cash flows, timestamps/reset timezone and
+  snapshots. No pass is claimed. Statistical uncertainty and small sample limits
+  remain explicit; there is no automatic strategy rule adjustment.
+- Production backup entitlement, offsite original-object backups and scheduling
+  still require operator configuration/verification; staging restore is proven.
+
+This is a working backend/platform foundation with tested dashboard source. These
+remaining product/deployment boundaries mean the entire master vision is not yet
+fully accepted or complete.

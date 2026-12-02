@@ -23,7 +23,8 @@ def parse_paper_activity_log(file_or_path, filename=None):
     df=pd.read_csv(file_or_path)
     missing={'Time','Text'}-set(df.columns)
     if missing: raise ValueError('Not a recognised TradingView Paper Trading Activity Log. Missing: '+', '.join(sorted(missing)))
-    d=df.copy(); d['_row_order']=range(len(d)); d['Time']=pd.to_datetime(d['Time'],dayfirst=True,errors='raise')
+    d=df.copy(); d['_row_order']=range(len(d))
+    d['Time']=d['Time'].map(lambda v:pd.to_datetime(v,format='mixed',dayfirst=not bool(re.match(r'^\d{4}-\d{2}-\d{2}',str(v))),errors='raise'))
     d=d.sort_values(['Time','_row_order'],ascending=[True,False],kind='stable').reset_index(drop=True)
     pending=[]; open_pos={}; completed=[]; trade_no=0
     for _,row in d.iterrows():
@@ -55,7 +56,7 @@ def parse_paper_activity_log(file_or_path, filename=None):
             continue
         close_qty=min(qty,pos['quantity']); trade_no+=1
         uid=hashlib.sha256(f"paper|{s}|{pos['entry_time']}|{ts}|{pos['entry_price']}|{price}|{close_qty}|{pos['entry_order_id']}|{oid}".encode()).hexdigest()[:24]
-        completed.append({'trade_uid':uid,'trade_number':trade_no,'symbol':s,'direction':pos['direction'],'entry_time':pos['entry_time'],'exit_time':ts,'entry_signal':f"Paper market {pos['entry_side']} order",'exit_signal':f"Paper market {side} close",'entry_price':pos['entry_price'],'exit_price':price,'quantity':close_qty,'position_value':pos['entry_price']*close_qty,'net_pnl':_pnl(pos['direction'],pos['entry_price'],price,close_qty),'return_pct':_ret(pos['direction'],pos['entry_price'],price),'commission':0.0,'favorable_excursion':None,'favorable_excursion_pct':None,'adverse_excursion':None,'adverse_excursion_pct':None,'duration_bars':None,'duration_seconds':int((ts-pos['entry_time']).total_seconds()),'planned_stop_price':pos['initial_stop_price'],'initial_take_profit_price':pos['initial_take_profit_price'],'final_stop_price':pos['final_stop_price'],'final_take_profit_price':pos['final_take_profit_price'],'entry_order_id':pos['entry_order_id'],'exit_order_id':oid,'stop_source':'Paper Trading Activity Log' if pos['initial_stop_price'] is not None else '','pnl_source':'Estimated: price movement × units','modification_count':pos['modification_count']})
+        completed.append({'trade_uid':uid,'trade_number':trade_no,'symbol':s,'direction':pos['direction'],'entry_time':pos['entry_time'],'exit_time':ts,'entry_signal':f"Paper market {pos['entry_side']} order",'exit_signal':f"Paper market {side} close",'entry_price':pos['entry_price'],'exit_price':price,'quantity':close_qty,'position_value':pos['entry_price']*close_qty,'net_pnl':None,'price_movement_estimate':_pnl(pos['direction'],pos['entry_price'],price,close_qty),'return_pct':_ret(pos['direction'],pos['entry_price'],price),'commission':None,'favorable_excursion':None,'favorable_excursion_pct':None,'adverse_excursion':None,'adverse_excursion_pct':None,'duration_bars':None,'duration_seconds':int((ts-pos['entry_time']).total_seconds()),'planned_stop_price':pos['initial_stop_price'],'initial_take_profit_price':pos['initial_take_profit_price'],'final_stop_price':pos['final_stop_price'],'final_take_profit_price':pos['final_take_profit_price'],'entry_order_id':pos['entry_order_id'],'exit_order_id':oid,'stop_source':'Paper Trading Activity Log' if pos['initial_stop_price'] is not None else '','pnl_source':'Unknown account P&L: broker multiplier, currency and costs are not established','modification_count':pos['modification_count']})
         pos['quantity']-=close_qty
         if pos['quantity']<=1e-12: del open_pos[s]
     return pd.DataFrame(completed)

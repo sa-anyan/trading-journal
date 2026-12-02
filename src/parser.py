@@ -12,7 +12,7 @@ def infer_symbol(filename: str) -> str:
     m = re.search(r"Replay_Trading_[^_]+_([^_]+)_\d{4}-\d{2}-\d{2}", Path(filename).name)
     return m.group(1) if m else "UNKNOWN"
 
-def _num(v, default=0.0):
+def _num(v, default=None):
     if pd.isna(v) or v == "":
         return default
     try:
@@ -73,15 +73,15 @@ def parse_replay_csv(file_or_path, filename=None):
             "entry_price": _num(e["Price USD"]),
             "exit_price": _num(x["Price USD"]),
             "quantity": _num(e["Size (qty)"]),
-            "position_value": _num(e.get("Size (value)", 0)),
+            "position_value": _num(e.get("Size (value)")),
             "net_pnl": _num(x["Net PnL USD"]),
             "return_pct": _num(x["Return %"]),
-            "commission": _num(x.get("Commission USD", 0)),
-            "favorable_excursion": _num(x.get("Favorable excursion USD", 0)),
-            "favorable_excursion_pct": _num(x.get("Favorable excursion %", 0)),
-            "adverse_excursion": _num(x.get("Adverse excursion USD", 0)),
-            "adverse_excursion_pct": _num(x.get("Adverse excursion %", 0)),
-            "duration_bars": int(_num(x["Duration (bars)"], 0)),
+            "commission": _num(x.get("Commission USD")),
+            "favorable_excursion": _num(x.get("Favorable excursion USD")),
+            "favorable_excursion_pct": _num(x.get("Favorable excursion %")),
+            "adverse_excursion": _num(x.get("Adverse excursion USD")),
+            "adverse_excursion_pct": _num(x.get("Adverse excursion %")),
+            "duration_bars": int(_num(x["Duration (bars)"])) if _num(x["Duration (bars)"]) is not None else None,
             "duration_seconds": seconds,
         })
     return pd.DataFrame(rows)

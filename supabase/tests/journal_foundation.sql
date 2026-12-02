@@ -1,3 +1,5 @@
+-- Historical foundation-stage test. scripts/test_postgres.py runs this BEFORE
+-- the intelligence migration makes native table writes gateway-only.
 -- Run as the project database owner. All fixtures roll back, including Auth users.
 begin;
 insert into auth.users (id, email) values

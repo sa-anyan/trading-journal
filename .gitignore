@@ -9,3 +9,6 @@ data/*.db
 supabase/.temp/
 integrations/chatgpt/node_modules/
 integrations/chatgpt/dist/
+integrations/chatgpt/.test-artifacts/
+backups/
+*.dump

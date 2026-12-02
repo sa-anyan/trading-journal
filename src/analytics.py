@@ -17,8 +17,8 @@ def metrics(df: pd.DataFrame) -> dict:
     if df.empty:
         return {}
 
-    pnl = pd.to_numeric(df["net_pnl"], errors="coerce").fillna(0.0)
-    ret = pd.to_numeric(df.get("return_pct", 0), errors="coerce").fillna(0.0)
+    pnl = pd.to_numeric(df["net_pnl"], errors="coerce").dropna()
+    ret = pd.to_numeric(df.get("return_pct", pd.Series(index=df.index,dtype=float)), errors="coerce").dropna()
 
     wins = pnl[pnl > 0]
     losses = pnl[pnl < 0]
@@ -35,11 +35,12 @@ def metrics(df: pd.DataFrame) -> dict:
 
     return {
         "Trades": len(df),
-        "Win rate": pnl.gt(0).mean() * 100,
-        "Net P&L": pnl.sum(),
-        "Avg trade": pnl.mean(),
-        "Avg return %": ret.mean(),
-        "Profit factor": gross_profit / gross_loss if gross_loss else np.inf,
+        "Known P&L trades": len(pnl),
+        "Win rate": pnl.gt(0).mean() * 100 if len(pnl) else np.nan,
+        "Net P&L": pnl.sum() if len(pnl) else np.nan,
+        "Avg trade": pnl.mean() if len(pnl) else np.nan,
+        "Avg return %": ret.mean() if len(ret) else np.nan,
+        "Profit factor": gross_profit / gross_loss if gross_loss else np.nan,
         "Max drawdown": drawdown.min() if len(drawdown) else 0,
         "Avg winner": wins.mean() if len(wins) else 0,
         "Avg loser": losses.mean() if len(losses) else 0,
@@ -56,13 +57,13 @@ def breakdown(df: pd.DataFrame, by: str) -> pd.DataFrame:
         return pd.DataFrame()
 
     data = df.copy()
-    data["net_pnl"] = pd.to_numeric(data["net_pnl"], errors="coerce").fillna(0.0)
-    data["return_pct"] = pd.to_numeric(data["return_pct"], errors="coerce").fillna(0.0)
+    data["net_pnl"] = pd.to_numeric(data["net_pnl"], errors="coerce")
+    data["return_pct"] = pd.to_numeric(data["return_pct"], errors="coerce")
 
     rows = []
 
     for key, group in data.groupby(by, dropna=False, observed=False):
-        pnl = group["net_pnl"]
+        pnl = group["net_pnl"].dropna()
         wins = pnl[pnl > 0]
         losses = pnl[pnl < 0]
 
@@ -74,11 +75,12 @@ def breakdown(df: pd.DataFrame, by: str) -> pd.DataFrame:
             "trades": len(group),
             "wins": int((pnl > 0).sum()),
             "losses": int((pnl < 0).sum()),
-            "win_rate": (pnl > 0).mean() * 100,
-            "net_pnl": pnl.sum(),
+            "win_rate": (pnl > 0).mean() * 100 if len(pnl) else np.nan,
+            "known_pnl_trades":len(pnl),
+            "net_pnl": pnl.sum() if len(pnl) else np.nan,
             "avg_pnl": pnl.mean(),
             "avg_return_pct": group["return_pct"].mean(),
-            "profit_factor": gross_profit / gross_loss if gross_loss else np.inf,
+            "profit_factor": gross_profit / gross_loss if gross_loss else np.nan,
         })
 
     return (
@@ -141,10 +143,10 @@ def enrich_time_fields(df: pd.DataFrame) -> pd.DataFrame:
     data["month"] = data["entry_time"].dt.month_name().str[:3]
     data["market_session"] = data["entry_time"].apply(classify_market_session)
 
-    pnl = pd.to_numeric(data["net_pnl"], errors="coerce").fillna(0.0)
+    pnl = pd.to_numeric(data["net_pnl"], errors="coerce")
     data["trade_result"] = np.select(
-        [pnl > 0, pnl < 0],
-        ["Win", "Loss"],
+        [pnl.isna(),pnl > 0, pnl < 0],
+        ["Unknown","Win", "Loss"],
         default="Flat",
     )
 

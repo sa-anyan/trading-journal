@@ -51,29 +51,41 @@ Deno.serve(async request => {
   try {
     if (request.method !== 'POST') return json({ error: 'METHOD_NOT_ALLOWED' }, 405);
     const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
-    if (!token || token.length > 200) return json({ error: 'UNAUTHORISED' }, 401);
+    if (!token || token.length > 12000) return json({ error: 'UNAUTHORISED' }, 401);
     const config = await journal.api('/rest/v1/journal_gateway_config?id=eq.1&select=key_sha256&limit=1');
-    if (config[0]?.key_sha256 !== await sha256(token)) return json({ error: 'UNAUTHORISED' }, 401);
+    const isBridge = config[0]?.key_sha256 === await sha256(token);
+    let nativeOwner: string | null = null;
+    if (!isBridge) {
+      const response = await fetch(`${url}/auth/v1/user`, {headers:{apikey:key,Authorization:`Bearer ${token}`}});
+      const user = await response.json().catch(()=>null);
+      if(!response.ok||!user?.id||!user.email_confirmed_at)return json({error:'UNAUTHORISED'},401);
+      const membership=await journal.api(`/rest/v1/journal_chatgpt_links?owner_id=eq.${user.id}&select=owner_id&limit=1`);
+      if(!membership.length)throw new JournalError('ACCOUNT_NOT_LINKED','Link this journal account through the private connection page before using tools.',403);
+      nativeOwner=user.id;
+    }
     const requestUrl = new URL(request.url);
     const path = requestUrl.pathname.split('/').pop();
     if (path === 'upload') {
       const subject = request.headers.get('X-Journal-Subject');
-      validate({ type: 'string', minLength: 1, maxLength: 300 }, subject, 'subject');
+      if(isBridge)validate({ type: 'string', minLength: 1, maxLength: 300 }, subject, 'subject');
       const id = requestUrl.searchParams.get('entry');
-      validateTool('get_chart_upload_link', { entry_id: id });
+      const asset_role = requestUrl.searchParams.get('role') || 'original_chart';
+      validateTool('get_chart_upload_link', { entry_id: id, asset_role });
       const filename = requestUrl.searchParams.get('filename') || 'chart.png';
       validate({ type: 'string', minLength: 1, maxLength: 200 }, filename, 'filename');
-      const owner = await linkedOwner(subject!, request.headers.get('X-Journal-Email') || '');
+      const owner = nativeOwner || await linkedOwner(subject!, request.headers.get('X-Journal-Email') || '');
+      if(!await journal.api('/rest/v1/rpc/journal_take_rate_limit',{method:'POST',body:JSON.stringify({p_owner_id:owner})}))throw new JournalError('RATE_LIMITED','Wait a minute before making more journal requests.',429);
       // Check ownership before accepting a large upload.
       await journal.entry(owner, id);
-      return json({ result: await journal.attach(owner, id, await readBounded(request, 20971520), filename) });
+      return json({ result: await journal.attach(owner, id, await readBounded(request, 20971520), filename, '', { asset_role }) });
     }
     if (Number(request.headers.get('content-length') || 0) > 29000000) return json({ error: 'REQUEST_TOO_LARGE' }, 413);
     const body = new TextDecoder().decode(await readBounded(request, 7100000));
     let data;
     try { data = JSON.parse(body); } catch { throw new JournalError('INVALID_ARGUMENTS', 'Invalid request JSON.'); }
-    validate({ type: 'string', minLength: 1, maxLength: 300 }, data.subject, 'subject');
+    if(isBridge)validate({ type: 'string', minLength: 1, maxLength: 300 }, data.subject, 'subject');
     if (path === 'link') {
+      if(!isBridge)throw new JournalError('UNAUTHORISED','Account linking requires the private ChatGPT site.',403);
       validate({ type: 'string', minLength: 1, maxLength: 320 }, data.login_email, 'login_email');
       validate({ type: 'string', minLength: 1, maxLength: 1000 }, data.password, 'password');
       const response = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: adminHeaders, body: JSON.stringify({ email: data.login_email, password: data.password }) });
@@ -84,7 +96,8 @@ Deno.serve(async request => {
       // Do not retain or return user passwords or access/refresh tokens.
       return json({ connected: true });
     }
-    const owner = await linkedOwner(data.subject, typeof data.email === 'string' ? data.email : '');
+    const owner = nativeOwner || await linkedOwner(data.subject, typeof data.email === 'string' ? data.email : '');
+    if(!await journal.api('/rest/v1/rpc/journal_take_rate_limit',{method:'POST',body:JSON.stringify({p_owner_id:owner})}))throw new JournalError('RATE_LIMITED','Wait a minute before making more journal requests.',429);
     if (path === 'image') {
       validate({ type: 'string', pattern: '^[0-9a-fA-F-]{36}$' }, data.attachment_id, 'attachment_id');
       const items = await journal.rows('journal_attachments', owner, { id: `eq.${data.attachment_id}`, limit: '1' });
@@ -98,7 +111,7 @@ Deno.serve(async request => {
     if (data.origin !== 'https://trading-journal-tools.saanyan002.chatgpt.site') throw new JournalError('UNAUTHORISED', 'Invalid journal site.', 403);
     return json({ result: await journal.call(owner, data.name, data.arguments, data.origin) });
   } catch (error) {
-    if (error instanceof JournalError) return json({ error: { code: error.code, message: error.message } }, error.status);
+    if (error instanceof JournalError) return json({ error: { code: error.code, message: error.message,details:error.details } }, error.status);
     return json({ error: { code: 'INTERNAL_ERROR', message: 'Journal service is temporarily unavailable.' } }, 500);
   }
 });
