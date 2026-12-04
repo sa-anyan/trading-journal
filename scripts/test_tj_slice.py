@@ -72,6 +72,25 @@ with psycopg.connect(url) as c:
  after_image=rpc('select public.tj_slice_send(%s,%s,true)',(card['request_id'],Jsonb(card)))
  assert after_image['duplicate'] and after_image['revision']==2
  assert rpc('select public.tj_slice_list()')['items'][0]['image_refs'][0]['status']=='stored'
+
+ def update(action,changes,rev):return {'kind':'update','case_id':result['entry_id'],'request_id':str(uuid.uuid4()),'expected_revision':rev,'action':action,'changes':{'user_note_raw':'Exact update words',**changes}}
+ move=update('move_stop',{'current_stop':'100'},2)
+ denied('select public.tj_slice_update(%s,false)',(Jsonb(move),))
+ as_owner(other);denied('select public.tj_slice_update(%s,true)',(Jsonb(move),));as_owner(owner)
+ denied('select public.tj_slice_update(%s,true)',(Jsonb({**move,'changes':{'user_note_raw':'x','stop':'1'}}),))
+ moved=rpc('select public.tj_slice_update(%s,true)',(Jsonb(move),));assert moved['revision']==3
+ assert rpc('select public.tj_slice_update(%s,true)',(Jsonb(move),))['duplicate']
+ denied('select public.tj_slice_update(%s,true)',(Jsonb(update('note',{},2)),))
+ partial=update('partial_close',{'exit':'110','close_fraction':'0.5'},3)
+ assert rpc('select public.tj_slice_update(%s,true)',(Jsonb(partial),))['revision']==4
+ close=update('full_close',{'exit':'105','close_fraction':'0.5','lesson':'Synthetic learning'},4)
+ assert rpc('select public.tj_slice_update(%s,true)',(Jsonb(close),))['revision']==5
+ row=rpc('select public.tj_slice_list()')['items'][0]
+ assert row['status']=='Closed' and row['stop']=='95' and row['current_stop']=='100'
+ assert row['user_note_raw']==card['user_note_raw'] and len(row['timeline'])==5 and len(row['exits'])==2
+ assert row['lesson']=='Synthetic learning' and row['outcome']=='Unknown'
+ denied('select public.tj_slice_update(%s,true)',(Jsonb(update('partial_close',{'exit':'110','close_fraction':'0.1'},5)),))
+ assert len(rpc('select public.tj_slice_list()')['items'])==1
  denied("update tj_development.journal_case_events set action='rewritten'")
  c.execute('reset role')
  assert c.execute('select count(*) from public.journal_entries').fetchone()[0]==production

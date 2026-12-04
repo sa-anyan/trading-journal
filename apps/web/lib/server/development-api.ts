@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {copyChatImage,type FileDescriptor} from './chat-images';
 import {digest,equal,escapeHtml,publicOrigin,seal,unseal,validRedirect,verifyPkce,type Payload} from './security';
+import {draftUpdate,verifyUpdate} from '../../../../integrations/tj-slice/updates.mjs';
 import {tools,validateTool,draftEntry,verifyDraft} from '../../../../integrations/tj-slice/contract.mjs';
 
 const NO_STORE={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
@@ -61,10 +62,13 @@ async function dispatch(request:Request,path:string,origin:string):Promise<Respo
   else if(message.method==='tools/list')result={tools};
   else if(message.method==='tools/call'){
    try{const name=message.params?.name,args=message.params?.arguments||{};validateTool(name,args);let data;
-    if(name==='tj_start')data=ctx;
+    if(name==='tj_start'){const open=await rpc(access.token,'tj_slice_list');data={...ctx,open_trades:open.items.filter((t:{status:string})=>['Active','Idea'].includes(t.status))};}
+    else if(name==='tj_list_open'){const list=await rpc(access.token,'tj_slice_list');data={...list,items:list.items.filter((t:{status:string})=>['Active','Idea'].includes(t.status))};}
+    else if(name==='tj_draft_update'){const list=await rpc(access.token,'tj_slice_list');data=draftUpdate(args,list.items.find((t:{case_id:string})=>t.case_id===args.case_id),ctx,{secret:secret()});}
+    else if(name==='tj_send_update'){const card=verifyUpdate(args.draft_token,identity.id,secret());if(args.client_request_id!==card.request_id)throw Error('Reuse the update request ID');const receipt=await rpc(access.token,'tj_slice_update',{p_card:card,p_confirmed:args.confirmed});data={...receipt,tj_url:uiOrigin(origin)+'/?trade='+encodeURIComponent(receipt.trade_id||card.case_id)};}
     else if(name==='tj_draft_entry')data=draftEntry(args,ctx,{secret:secret()});
     else if(name==='tj_send_entry'){
-     if(args.confirmed!==true)throw new Error('Say send to TJ before saving this draft.');const card=verifyDraft(args.draft_token,identity.id,secret());if(args.client_request_id!==card.request_id)throw new Error('Reuse this draft’s request ID when sending.');if((args.images||[]).some((image:{file_id:string})=>!card.image_refs.some(ref=>ref.file_id===image.file_id)))throw new Error('An image differs from this approved card. Draft again before sending.');const receipt=await rpc(access.token,'tj_slice_send',{p_request_id:card.request_id,p_card:card,p_confirmed:true});const base=uiOrigin(origin),enabled=process.env.TJ_CHAT_IMAGE_TRANSFER_VERIFIED==='true';
+     if(args.confirmed!==true)throw new Error('Say send to TJ before saving this draft.');const card=verifyDraft(args.draft_token,identity.id,secret());if('kind' in card)throw Error('Use tj_send_update for an update card');if(args.client_request_id!==card.request_id)throw new Error('Reuse this draft’s request ID when sending.');if((args.images||[]).some((image:{file_id:string})=>!card.image_refs.some(ref=>ref.file_id===image.file_id)))throw new Error('An image differs from this approved card. Draft again before sending.');const receipt=await rpc(access.token,'tj_slice_send',{p_request_id:card.request_id,p_card:card,p_confirmed:true});const base=uiOrigin(origin),enabled=process.env.TJ_CHAT_IMAGE_TRANSFER_VERIFIED==='true';
      const images=[];for(const image of card.image_refs){const file=(args.images||[]).find((descriptor:FileDescriptor)=>descriptor.file_id===image.file_id);if(enabled&&file){try{const {url,key}=config();images.push(await copyChatImage({file,token:access.token,owner:identity.id,entryId:receipt.entry_id,supabaseUrl:url,publishableKey:key,attach:values=>rpc(access.token,'tj_slice_attach',values)}));continue;}catch{images.push({file_id:image.file_id,file_name:image.file_name,stored:false,status:'upload_failed',message:'Image not stored — tap the private upload link. The saved trade is preserved.'});continue;}}images.push({file_id:image.file_id,file_name:image.file_name,stored:false,status:enabled?'original_unavailable':'chat_transfer_unverified',message:'Image not stored — tap the private upload link.'});}
      data={...receipt,tj_url:base+'/?trade='+encodeURIComponent(receipt.trade_id||receipt.entry_id),upload_url:base+'/?upload='+encodeURIComponent(receipt.entry_id),images,image_copy_enabled:enabled};
     }else throw new Error('Unknown development journal tool');

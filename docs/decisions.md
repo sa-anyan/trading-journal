@@ -144,3 +144,15 @@ uses tj_development and a separate private development image bucket. Existing
 production journal records, sign-in settings and ChatGPT app are unchanged.
 The development preview uses the same verified journal account and membership.
 Original-image transfer remains disabled pending the user's exact-file host test.
+
+## Continued development and updates — 4 December 2026
+
+The owner explicitly deferred real-chat acceptance and authorised the remaining
+brief on development, with five stacked PRs, no main merge or production changes.
+Stable origin is https://tjournal-slice-dev.vercel.app for web, OAuth and MCP.
+Each healthy development build is reassigned to that same Vercel alias.
+Updates use the same owner/case and immutable events; revision checks reject stale
+cards. Partial exit fractions refer to the original position, not the remainder.
+Missing final exit remains unknown, never an inferred target fill or breakeven.
+24h stale means no journal update, not a market-price observation. Synthetic
+fixtures are labelled and isolated, with an explicit seed/delete SQL generator.

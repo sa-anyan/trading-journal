@@ -7,15 +7,15 @@ and merged in that order after their verification passed.
 
 ## User acceptance
 
-Preview: https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/
+Preview: https://tjournal-slice-dev.vercel.app/
 
-Connector: https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/mcp
+Connector: https://tjournal-slice-dev.vercel.app/mcp
 
 Use these exact hostnames for the test; alternate aliases are not the OAuth issuer.
 
-1. Open https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/ and sign in with your existing linked journal account.
+1. Open https://tjournal-slice-dev.vercel.app/ and sign in with your existing linked journal account.
 2. In ChatGPT, add a separate custom MCP connection named T-Journal Development,
-   using https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/mcp. Choose OAuth and sign in with the same
+   using https://tjournal-slice-dev.vercel.app/mcp. Choose OAuth and sign in with the same
    journal account. Keep the production Trading Journal Tools connection separate.
 3. In a new chat select the development connection and type: "Use tj_start."
 4. Provide one real trade, for example: "Draft this for TJ: [instrument],
