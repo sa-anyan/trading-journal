@@ -1,0 +1,15 @@
+import {createCipheriv,createDecipheriv,createHash,randomBytes,timingSafeEqual} from 'node:crypto';
+export type Payload={kind:string;exp:number;[key:string]:unknown};
+const fail=()=>{throw new Error('Invalid or expired development credential');};
+function key(secret:string){if(secret.length<32)throw new Error('Development signing secret is not configured');return createHash('sha256').update('tj-development-v1\0'+secret).digest();}
+export function seal(payload:Payload,secret:string){const iv=randomBytes(12);const cipher=createCipheriv('aes-256-gcm',key(secret),iv);const data=Buffer.concat([cipher.update(JSON.stringify(payload),'utf8'),cipher.final()]);return ['tjdev1',iv.toString('base64url'),data.toString('base64url'),cipher.getAuthTag().toString('base64url')].join('.');}
+export function unseal<T extends Payload>(value:string,kind:string,secret:string,now=Date.now()):T{
+ try{if(value.length>16000)return fail();const parts=value.split('.');if(parts.length!==4||parts[0]!=='tjdev1')return fail();const iv=Buffer.from(parts[1],'base64url'),tag=Buffer.from(parts[3],'base64url');if(iv.length!==12||tag.length!==16)return fail();const decipher=createDecipheriv('aes-256-gcm',key(secret),iv);decipher.setAuthTag(tag);const payload=JSON.parse(Buffer.concat([decipher.update(Buffer.from(parts[2],'base64url')),decipher.final()]).toString('utf8'));if(!payload||payload.kind!==kind||!Number.isFinite(payload.exp)||payload.exp<=now||payload.exp>now+2*24*60*60*1000)return fail();return payload as T;}catch{return fail();}
+}
+export function digest(value:string){return createHash('sha256').update(value).digest('base64url');}
+export function equal(a:string,b:string){const aa=Buffer.from(a),bb=Buffer.from(b);return aa.length===bb.length&&timingSafeEqual(aa,bb);}
+export function verifyPkce(verifier:string,challenge:string){return /^[A-Za-z0-9._~-]{43,128}$/.test(verifier)&&/^[A-Za-z0-9_-]{43}$/.test(challenge)&&equal(digest(verifier),challenge);}
+const callbackHosts=new Set(['chatgpt.com','chat.openai.com','platform.openai.com']);
+export function validRedirect(value:string){try{const url=new URL(value);return value.length<=2048&&url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&!url.hash&&callbackHosts.has(url.hostname);}catch{return false;}}
+export function publicOrigin(requestUrl:string,env:Record<string,string|undefined>=process.env){const configured=env.TJ_PUBLIC_ORIGIN||(env.VERCEL_URL?'https://'+env.VERCEL_URL:null);if(configured){const url=new URL(configured);if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw new Error('Development origin is not configured safely');return url.origin;}const url=new URL(requestUrl);if(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))return url.origin;throw new Error('Development public origin is not configured');}
+export const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
