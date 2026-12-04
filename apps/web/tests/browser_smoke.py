@@ -58,6 +58,12 @@ try:
    filters={k:v[0] for k,v in parse_qs(urlparse(route.request.url).query).items()}
    filtered=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {filterTrades,facets} from './integrations/tj-slice/filters.mjs';let s='';for await(const c of process.stdin)s+=c;const x=JSON.parse(s);console.log(JSON.stringify({environment:'development',items:filterTrades(x.items,x.filters),facets:facets(x.items)}));"],input=json.dumps({'items':records,'filters':filters}),cwd=ROOT.parents[1],text=True))
    route.fulfill(json=filtered)
+  def stats(route):
+   assert route.request.headers.get('authorization')=='Bearer '+token
+   filters={k:v[0] for k,v in parse_qs(urlparse(route.request.url).query).items()}
+   data=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {getStats} from './integrations/tj-slice/analytics.mjs';let s='';for await(const c of process.stdin)s+=c;const x=JSON.parse(s);console.log(JSON.stringify(getStats(x.items,x.filters)));"],input=json.dumps({'items':records,'filters':filters}),cwd=ROOT.parents[1],text=True))
+   route.fulfill(json=data)
+  page.route('https://journal.example.invalid/api/stats*',stats)
   page.route('https://auth.example.invalid/auth/v1/**',auth)
   page.route('https://journal.example.invalid/api/trades*',trades)
   page.goto(BASE,wait_until='networkidle')
@@ -98,6 +104,20 @@ try:
   page.set_viewport_size({"width":390,"height":844})
   page.screenshot(path='/tmp/tjournal-synthetic-trades-mobile.png',full_page=False)
   assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+  page.set_viewport_size({'width':1280,'height':1000})
+  page.get_by_role('button',name='Dashboard',exact=True).click()
+  page.get_by_role('heading',name='Equity curve in R',exact=True).wait_for()
+  assert page.get_by_role('img',name='Cumulative realised R by closed trade',exact=True).is_visible()
+  assert page.get_by_text('20 of 24 closed trades',exact=False).count()>0
+  page.locator('.kpi-grid').scroll_into_view_if_needed()
+  page.screenshot(path='/tmp/tjournal-step4-dashboard-light.png',full_page=False)
+  page.get_by_role('button',name='Switch to dark mode').click()
+  page.locator('.kpi-grid').scroll_into_view_if_needed()
+  page.screenshot(path='/tmp/tjournal-step4-dashboard-dark.png',full_page=False)
+  page.set_viewport_size({'width':390,'height':844})
+  assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+  page.locator('.kpi-grid').scroll_into_view_if_needed()
+  page.screenshot(path='/tmp/tjournal-step4-dashboard-mobile.png',full_page=False)
   page.get_by_role('button',name='Sign out',exact=True).click()
   page.get_by_role('heading',name='Open your journal').wait_for()
   assert page.get_by_role('heading',name='TEST ONLY').count()==0
