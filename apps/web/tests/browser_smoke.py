@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 import signal
+import re
 import time
 from urllib.request import urlopen
 from playwright.sync_api import sync_playwright
@@ -22,6 +23,12 @@ encode=lambda value:base64.urlsafe_b64encode(json.dumps(value).encode()).decode(
 token=encode({"alg":"HS256"})+'.'+encode({"sub":"synthetic-browser-owner","exp":int(time.time())+3600})+'.synthetic-signature'
 user={"id":"synthetic-browser-owner","email":"browser@example.invalid","aud":"authenticated","role":"authenticated","app_metadata":{},"user_metadata":{},"created_at":"2026-12-04T10:00:00Z"}
 fixture={"id":"synthetic-record","case_id":"synthetic-case-not-real-data","status":"Active","instrument":"TEST ONLY","asset_class":"FX","direction":"Long","strategy_name":"Synthetic UI fixture","setup_type":"Breakout","analysis_timeframe":"1H","entry_timeframe":"3M","session":"London","entry":"100","stop":"95","targets":["110"],"opened_at":"2026-12-04T10:00:00Z","user_note_raw":"Synthetic browser fixture. This is not a saved user trade.\nKeep these exact words.","user_note_simple":["A clearly labelled synthetic browser fixture."],"ai_note_simple":["Test interpretation only."],"image_refs":[]}
+sql=subprocess.check_output(['python',str(ROOT.parents[1]/'scripts/tj_dev_fixtures.py'),'seed','00000000-0000-4000-8000-000000000099'],text=True)
+cards=[json.loads(x.replace("''","'")) for x in re.findall(r"select public.tj_slice_send\('[^']+','(.*?)'::jsonb,true\);",sql)]
+records=[{**card,'id':card['request_id'],'case_id':card['request_id'],'strategy_name':card['strategy']['name'],'revision':2,'updated_at':card['closed_at'] or card['opened_at'],'stale':card['status']=='Active','timeline':[{'id':'event-'+str(i),'action':'capture_confirmed','created_at':card['opened_at'] or '2026-12-01T10:00:00Z','revision':1,'payload':{}},{'id':'review-'+str(i),'action':'note','created_at':'2026-12-04T10:00:00Z','revision':2,'payload':{'card':{'changes':{'user_note_raw':'[SYNTHETIC] Exact management notes','what_went_right':'Patient execution','lesson':'Wait for confirmation'}}}}]} for i,card in enumerate(cards)]
+records[0].update(fixture);records[0].update(status='Closed',exit='110',synthetic=True)
+records=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {enrichTrade} from './integrations/tj-slice/analytics.mjs';let s='';for await(const c of process.stdin)s+=c;console.log(JSON.stringify(JSON.parse(s).map(enrichTrade)));"],input=json.dumps(records),cwd=ROOT.parents[1],text=True))
+assert len(records)==30
 log=open('/tmp/tj-web-browser-smoke.log','w')
 process=subprocess.Popen(['npm','run','dev','--','--port',str(PORT)],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
 try:
@@ -47,7 +54,7 @@ try:
    assert route.request.headers.get('authorization')=='Bearer '+token
    assert token not in route.request.url
    requests.append(route.request.url)
-   route.fulfill(json={"environment":"development","items":[fixture]})
+   route.fulfill(json={"environment":"development","items":records})
   page.route('https://auth.example.invalid/auth/v1/**',auth)
   page.route('https://journal.example.invalid/api/trades',trades)
   page.goto(BASE,wait_until='networkidle')
@@ -56,16 +63,28 @@ try:
   page.get_by_role('button',name='Sign in',exact=True).click()
   page.get_by_role('heading',name='TEST ONLY').wait_for()
   assert requests
-  page.get_by_text('Read my exact words',exact=True).click()
+  page.get_by_role('article',name='TEST ONLY').get_by_text('Read my exact words',exact=True).click()
   assert page.get_by_text(fixture['user_note_raw'],exact=True).is_visible()
-  assert page.get_by_role('img',name='Schematic Long position using recorded entry, initial stop and targets').is_visible()
+  assert page.get_by_role('article',name='TEST ONLY').get_by_role('img').is_visible()
   page.get_by_role('button',name='Refresh trades',exact=True).click()
   page.get_by_role('button',name='Refresh trades',exact=True).wait_for(state='visible')
   page.get_by_role('button',name='Switch to light mode').click()
   assert page.locator('html').get_attribute('data-theme')=='light'
-  page.screenshot(path='/tmp/tjournal-synthetic-trades-desktop.png',full_page=True)
+  page.screenshot(path='/tmp/tjournal-synthetic-trades-desktop.png',full_page=False)
+  page.get_by_role('button',name='Open trades and ideas',exact=True).click()
+  assert page.get_by_text('Taken · open',exact=True).count()==3
+  assert page.get_by_text('Not taken · idea',exact=True).count()==3
+  page.screenshot(path='/tmp/tjournal-step2-open.png',full_page=False)
+  page.get_by_role('button',name='Trades',exact=True).click()
+  page.get_by_role('button',name='Open details · TEST ONLY',exact=True).click()
+  assert page.get_by_role('dialog').is_visible()
+  assert page.get_by_text('R (price)',exact=True).is_visible()
+  assert page.get_by_role('heading',name='Timeline',exact=True).is_visible()
+  page.screenshot(path='/tmp/tjournal-step2-detail.png',full_page=False)
+  page.keyboard.press('Escape')
+  assert page.get_by_role('dialog').count()==0
   page.set_viewport_size({"width":390,"height":844})
-  page.screenshot(path='/tmp/tjournal-synthetic-trades-mobile.png',full_page=True)
+  page.screenshot(path='/tmp/tjournal-synthetic-trades-mobile.png',full_page=False)
   assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
   page.get_by_role('button',name='Sign out',exact=True).click()
   page.get_by_role('heading',name='Open your journal').wait_for()

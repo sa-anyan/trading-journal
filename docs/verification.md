@@ -167,3 +167,15 @@ SQL update/retry/account/revision/partial-close/history checks, typecheck, optim
 build and synthetic browser smoke pass. Thirty clearly labelled fixtures seeded
 only into development; only the count was returned, no account identifier exported.
 Real ChatGPT acceptance is still pending. Both host flags remain off.
+
+### Development step 2 — Open trades and detail drawer
+
+Two screens now share the same authenticated records. Active duration, last update,
+24h reminders and untaken/missed ideas are explicit. A keyboard-dismissable modal
+drawer shows initial levels, original versus AI notes, immutable update timeline,
+outcome, lesson and short-lived private image previews. Price/reported R is derived
+server-side using the existing fixed-decimal/planned-risk engine. Four independent
+R tests cover long/short, initial-stop preservation, weighted partials, unknown and
+reported fallback. Fourteen Node tests, TypeScript, optimized build and synthetic
+30-record desktop/mobile navigation/drawer QA pass. Screenshots are synthetic
+browser fixtures generated from the same seed definition, not real account acceptance.
