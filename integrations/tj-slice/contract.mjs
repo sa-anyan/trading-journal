@@ -1,4 +1,7 @@
+import {signToken} from './signing.mjs';
+export {verifyDraft} from './signing.mjs';
 import {createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {updateTools,updateMarkdown} from './updates.mjs';
 import {plannedRisk} from '../../supabase/functions/journal-gateway/domain/finance.js';
 import {positive} from '../../supabase/functions/journal-gateway/domain/decimal.js';
 const obj=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
@@ -10,6 +13,7 @@ const lines={type:'array',items:str(1000),maxItems:3};
 const file=obj({download_url:str(12000),file_id:str(300),mime_type:str(100),file_name:str(200)},['download_url','file_id']);
 export const inputSchema=obj({request_id:uuid,title:str(300),status:choices('Idea','Active','Closed','Cancelled','Missed'),trade_taken:{type:'boolean'},instrument:str(100),asset_class:choices('FX','Indices','Commodities','Crypto','Stocks','Futures','Unknown'),direction:choices('Long','Short','Unknown'),strategy:obj({id:uuid,name:str(200),original_explanation:str(10000)}),setup_type:choices('Breakout','Pullback/Retest','Reversal','Range','Trend continuation','News/Event','Other','Unknown'),analysis_timeframe:str(30),entry_timeframe:str(30),opened_at:{type:'string',format:'date-time'},closed_at:{type:'string',format:'date-time'},entry:decimal,stop:decimal,targets:{type:'array',items:decimal,maxItems:5},exit:decimal,user_note_raw:str(30000),user_note_simple:lines,ai_note_simple:lines,tags:{type:'array',items:choices('Early entry','Moved stop','FOMO','Revenge','Oversized','Followed plan'),maxItems:6},confidence:{type:'integer',minimum:1,maximum:5},images:{type:'array',items:file,maxItems:5}},['user_note_raw']);
 export const tools=[
+ ...updateTools,
  {name:'tj_start',description:'Start this development journal chat. Return connection, existing strategies/instruments and open-trade count. No trade is saved.',inputSchema:obj({}),annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true}},
  {name:'tj_draft_entry',description:'Prepare an UNSAVED structured card and markdown rendering. Preserve user words verbatim, label AI notes, never guess levels. Reuse request_id when editing. No journal/image/strategy writes.',inputSchema,annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true},_meta:{'openai/fileParams':['images']}},
  {name:'tj_send_entry',description:'Save the exact owner-bound draft ONLY after Send to TJ or explicit typed send to TJ. Keep the card request ID for retries. Images need authorised file descriptors; unavailable bytes are reported explicitly.',inputSchema:obj({draft_token:str(100000),client_request_id:uuid,confirmed:{type:'boolean',const:true},images:{type:'array',items:file,maxItems:5}},['draft_token','client_request_id','confirmed']),annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},_meta:{'openai/fileParams':['images']}},
@@ -29,10 +33,6 @@ function validate(schema,value,path='arguments'){
 }
 export function validateTool(name,args){const t=tools.find(t=>t.name===name);if(!t)throw Error('Unknown development tool');validate(t.inputSchema,args);}
 function session(time){if(!time)return 'Unknown';const h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',hourCycle:'h23'}).format(new Date(time)));return h>=13&&h<16?'Overlap':h>=8&&h<16?'London':h>=13&&h<22?'New York':h<8?'Asia':'Unknown';}
-function signature(payload,secret){if(!secret||secret.length<32)throw Error('Development signing key is not configured');return createHmac('sha256',secret).update('tj-draft-v1\0'+payload).digest('base64url');}
-export function verifyDraft(token,owner,secret,now=Date.now()){
- if(typeof token!=='string'||token.length>100000)throw Error('Invalid draft token');const [payload,sig,...rest]=token.split('.');if(rest.length||!payload||!sig)throw Error('Invalid draft token');const expected=signature(payload,secret);const a=Buffer.from(sig),b=Buffer.from(expected);if(a.length!==b.length||!timingSafeEqual(a,b))throw Error('Draft signature does not match');const decoded=JSON.parse(Buffer.from(payload,'base64url').toString('utf8'));if(decoded.owner_id!==owner||decoded.expires_at<now)throw Error('Draft expired or belongs to another account; draft again');return decoded.card;
-}
 export function renderMarkdown(card){const text=v=>String(v??'Unknown').replace(/[|<>]/g,' ');return [
  '**T-Journal draft — NOT SAVED**',`**${text(card.instrument)} · ${text(card.status)} · ${text(card.direction)}**`,
  `Strategy: ${text(card.strategy?.name)}${card.strategy?.proposed?' (new draft proposed)':''} | Setup: ${text(card.setup_type)}`,
@@ -56,5 +56,7 @@ export function draftEntry(input,context,{secret,now=Date.now()}={}){
  let planned_rr=null;if(input.entry&&input.stop&&input.direction&&input.direction!=='Unknown'){planned_rr=plannedRisk({direction:input.direction.toLowerCase(),entry:input.entry,stop:input.stop,target:input.targets?.[0]}).planned_rrr;}
  const card={version:1,request_id:input.request_id||randomUUID(),title:input.title?.trim()||`${instrument||'Unknown instrument'} · ${status}`,status,trade_taken:input.trade_taken===true,instrument,asset_class:input.asset_class||(instrument&&['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD'].includes(instrument)?'FX':'Unknown'),direction:input.direction||'Unknown',strategy:strategy?{id:strategy.id||null,name:strategy.name,version:strategy.version||'v1',original_explanation:strategy.original_explanation||null,proposed:!!strategy.proposed}:null,setup_type:input.setup_type||'Unknown',analysis_timeframe:input.analysis_timeframe||null,entry_timeframe:input.entry_timeframe||null,session:session(input.opened_at),entry:input.entry||null,stop:input.stop||null,targets:input.targets||[],exit:input.exit||null,opened_at:input.opened_at||null,closed_at:input.closed_at||null,user_note_raw:input.user_note_raw,user_note_simple:input.user_note_simple||[],ai_note_simple:input.ai_note_simple||[],tags:input.tags||[],confidence:input.confidence??null,planned_rr,image_refs:(input.images||[]).map(f=>({file_id:f.file_id,file_name:f.file_name||null,mime_type:f.mime_type||null,status:'not_stored'}))};
  card.drawing={basis:card.entry&&card.stop&&card.targets.length&&card.direction!=='Unknown'?'levels':'needs_levels',direction:card.direction,entry:card.entry,stop:card.stop,targets:card.targets};
- const payload=Buffer.from(JSON.stringify({owner_id:context.owner_id,expires_at:now+24*3600000,card})).toString('base64url');return {card,draft_token:payload+'.'+signature(payload,secret),markdown:renderMarkdown(card),saved:false,environment:'development'};
+ return signedCard(card,context.owner_id,secret,now);
 }
+
+export function signedCard(card,owner_id,secret,now=Date.now()){return {card,draft_token:signToken(card,owner_id,secret,now),markdown:card.kind==='update'?updateMarkdown(card):renderMarkdown(card),saved:false,environment:'development'};}

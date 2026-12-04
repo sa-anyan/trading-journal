@@ -102,3 +102,17 @@ only in Vercel encrypted environment variables, never in the repo or local files
 - [ ] Record both shutdown results in verification.md. Preserve accepted test
   trades until a separate data-retention instruction; site teardown does not
   authorise deleting database rows, buckets or production configuration.
+
+## Continued development authorised — steps stacked on PR #9
+
+Acceptance is deferred by the product owner; continue on development only.
+- [x] Step 0: Stable domain tjournal-slice-dev.vercel.app, TJ_PUBLIC_ORIGIN and OAuth issuer; HTTPS checks passed. Reassign only after a healthy build.
+- [x] Seed 30 clearly marked synthetic development trades. No identity identifiers exported; seed returned only count.
+- [x] Provide one seed/delete generator: python scripts/tj_dev_fixtures.py seed|delete --linked-account (SQL for the single linked account; no credentials).
+- [x] Step 1: Draft/list/send update tools, same-case timeline, revision conflict protection, partial/full close, outcome/lesson and 24h reminder.
+- [ ] Step 1: CI, screenshots, PR and stable redeployment checkpoint.
+- [ ] Step 2: Open trades and ideas, shared detail drawer, timeline, price/reported R.
+- [ ] Step 3: Trades filters, notes search and strategy/instrument/setup grouping.
+- [ ] Step 4: Server stats, Dashboard and independent financial fixtures.
+- [ ] Step 5: Shared-card widget behind disabled host-verification flag, typed-send fallback.
+- [ ] User real-chat acceptance, followed by explicitly approved main merge/production release.

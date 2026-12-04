@@ -156,3 +156,14 @@ Trades API returns 401. No account credentials entered and no trade written.
 GET /mcp is correctly 405 for the POST-only endpoint. Real ChatGPT save/read and
 original-image transfer remain user acceptance checks. Teardown of both temporary
 sites is queued after the relevant acceptance evidence. See vertical-slice.md.
+
+### Development step 1 — updates loop
+
+Stable domain/OAuth checks pass using scripts/check_tj_https.py. The new list,
+draft-update and confirmed-send tools preserve original capture and stop, append
+to the existing case, reject stale revisions, retry idempotently and support
+partial/full closes, outcome and lessons. Ten contract tests, fifteen web tests,
+SQL update/retry/account/revision/partial-close/history checks, typecheck, optimized
+build and synthetic browser smoke pass. Thirty clearly labelled fixtures seeded
+only into development; only the count was returned, no account identifier exported.
+Real ChatGPT acceptance is still pending. Both host flags remain off.

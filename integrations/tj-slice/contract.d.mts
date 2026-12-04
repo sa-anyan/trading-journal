@@ -7,3 +7,4 @@ export function validateTool(name:string,args:unknown):void;
 export function draftEntry(input:unknown,context:TJContext,options:{secret:string;now?:number}):{card:TJCard;draft_token:string;markdown:string;saved:false;environment:'development'};
 export function verifyDraft(token:string,owner:string,secret:string,now?:number):TJCard;
 export function renderMarkdown(card:TJCard):string;
+export function signedCard(card:any,owner_id:string,secret:string,now?:number):any;

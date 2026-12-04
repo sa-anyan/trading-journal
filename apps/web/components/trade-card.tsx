@@ -5,7 +5,7 @@ function NoteList({notes,empty}:{notes?:string[]|null;empty:string}){return note
 export function TradeCard({trade}:{trade:Trade}){
  const state=unknown(trade.status);const levels=[['Entry',trade.entry],['Initial stop',trade.stop],['Target(s)',trade.targets?.join(' · ')]];
  return <article className="trade-card" aria-labelledby={'trade-'+trade.id}>
-  <div className="trade-heading"><div><p className="eyebrow">{unknown(trade.asset_class)} · {unknown(trade.direction)}</p><h2 id={'trade-'+trade.id}>{unknown(trade.instrument)}</h2></div><span className={'status status-'+state.toLowerCase()}>{state}</span></div>
+  {trade.synthetic?<p className="eyebrow">Synthetic development fixture</p>:null}{trade.stale?<p className="notice">Needs update · over 24 hours since last update. No price check implied.</p>:null}<div className="trade-heading"><div><p className="eyebrow">{unknown(trade.asset_class)} · {unknown(trade.direction)}</p><h2 id={'trade-'+trade.id}>{unknown(trade.instrument)}</h2></div><span className={'status status-'+state.toLowerCase()}>{state}</span></div>
   <dl className="trade-facts"><div><dt>Strategy</dt><dd>{unknown(trade.strategy_name)}</dd></div><div><dt>Setup</dt><dd>{unknown(trade.setup_type)}</dd></div><div><dt>Analysis / entry timeframe</dt><dd>{unknown(trade.analysis_timeframe)} / {unknown(trade.entry_timeframe)}</dd></div><div><dt>Session</dt><dd>{unknown(trade.session)}</dd></div></dl>
   <div className="levels" aria-label="Recorded levels">{levels.map(([label,value])=><div key={label}><span>{label}</span><strong>{unknown(value)}</strong></div>)}</div>
   <PositionDrawing entry={trade.entry} stop={trade.stop} targets={trade.targets} direction={trade.direction}/>

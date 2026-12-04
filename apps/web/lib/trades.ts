@@ -1,5 +1,6 @@
 export type Trade={
  id:string;case_id:string;position_id?:string|null;revision?:number;
+ synthetic?:boolean;stale?:boolean;updated_at?:string;created_at?:string;title?:string;
  status:string;instrument?:string|null;asset_class?:string|null;direction?:string|null;
  strategy_name?:string|null;setup_type?:string|null;analysis_timeframe?:string|null;entry_timeframe?:string|null;session?:string|null;
  entry?:string|null;stop?:string|null;targets?:string[]|null;opened_at?:string|null;closed_at?:string|null;
