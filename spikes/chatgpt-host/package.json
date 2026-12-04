@@ -1,0 +1,1 @@
+{"name":"tjournal-host-test-development","private":true,"type":"module","scripts":{"test":"node --test server.test.mjs","build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2"}}
