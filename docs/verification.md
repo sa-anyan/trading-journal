@@ -133,3 +133,12 @@ card rejection, private image metadata, one-use OAuth codes and immutable histor
 TypeScript and optimized Next.js build passed. Synthetic browser evidence does not
 prove a real account login or real ChatGPT connection. Public host diagnostics are
 ready for user execution; widget/original-image results remain unverified.
+
+GitHub code-commit verification completed successfully for 221c5ce, including the
+historical real PostgREST gateway checks, all migrations, slice SQL checks, Node
+suites, web tests, TypeScript and optimized web build. Production journal hashes
+remain identical after all three isolated development migrations.
+
+Vercel deployment is blocked, not passed: the first separate-development-project
+request was unexpectedly labelled production and was cancelled; automatic approval
+review rejected retrying the documented preview form. See vertical-slice.md.

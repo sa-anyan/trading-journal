@@ -58,3 +58,19 @@ acceptance. GitHub verification includes the historical gateway REST suite.
 Real ChatGPT connection, one real trade and original uploaded-image transfer remain
 user acceptance checks. The image-transfer gate stays off until that evidence is
 returned. Production rollout and merging this feature branch require separate OK.
+
+## Deployment checkpoint — 4 December 2026
+
+GitHub push verification passed for code commit 221c5ce. A preview was requested in
+separate Vercel project tjournal-slice-dev (prj_C19ixoGvZmOIFOttjvszuogDTmu9), but
+Vercel returned target=production. Deployment dpl_8DQwo84tibbFupvuN1RB1TxQKgHG
+was cancelled and confirmed CANCELED. Its URL is not a working preview.
+Automatic approval review rejected the documented omit-target preview retry because
+this project had returned production and an unapproved release remained possible.
+No further deployment was attempted. A working Vercel preview is still blocked;
+the user must explicitly approve a release within this separate development project
+if its first deployment may be labelled production. This does not authorise a live
+Trading Journal Tools app update or production journal release.
+
+Production journal counts and content hashes after all three development migrations
+match the pre-migration baseline for entries, strategies, analyses and attachments.
