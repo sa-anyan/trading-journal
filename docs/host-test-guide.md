@@ -127,7 +127,11 @@ this diagnostic.
 - Cloudflare quick tunnel was attempted but unavailable from this environment;
   this explicitly authorised separate public development Site is the fallback.
 - Teardown: after evidence is received, fetch this Site's current state and use
-  the supported unpublish operation for **this ID only**. Do not touch production
+  the supported unpublish operation for **this ID only**, if available. If this
+  connection still has no unpublish tool, set this test Site back to owner-only
+  access and replace its diagnostic Worker with a closed/410 response; verify the
+  anonymous connector is no longer usable. Record which shutdown path was used.
+  Do not touch production
   Site `appgprj_6b0eb04da5dc81918306f9d2e97508d6`.
 
 Public transport verification completed on 4 December 2026: HTTPS initialize,
