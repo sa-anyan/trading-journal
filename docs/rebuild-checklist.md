@@ -13,8 +13,11 @@ state. Production Streamlit rendering was not verified by that merge alone.
 - [x] Phase 0: Receive **go**, including the five amendments recorded in decisions.md.
 - [x] Phase 1: Push archive/streamlit-ui-2026-12 at a769fb9, the pre-replacement release.
 - [x] Phase 1: Verify archive content and document safe UI-retirement gates in archive-streamlit-ui.md.
-- [ ] Phase 1: Open the preservation phase PR (no merge or production deployment).
-- [ ] Phase 1a: Time-box real-ChatGPT widget/callTool and original-image spike; report screenshots before phase 2.
+- [x] Phase 1: Open preservation PR #7; unmerged, no production deployment. CI passed.
+- [x] Phase 1a: Run the time-boxed host spike and report actual access/local screenshots in host-spike.md.
+- [x] Phase 1a: Prepare isolated diagnostic, seven tests and typed-send fallback; no production changes.
+- [ ] Host acceptance: Signed-in ChatGPT widget/callTool round trip (blocked by test-session access).
+- [ ] Host acceptance: Original user-uploaded image hash/size transfer (no test image supplied).
 - [ ] Phase 2a: Deliver only start → draft → send → tj_trades → basic Next.js Trades list.
 - [ ] Phase 2a: Product owner saves one real trade from ChatGPT and sees it in TJ before breadth.
 - [ ] Phase 2: Add typed taxonomy, aliases, note/drawing fields and owner-safe tj_trades.
