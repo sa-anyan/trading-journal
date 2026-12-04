@@ -115,5 +115,16 @@ Acceptance is deferred by the product owner; continue on development only.
 - [x] Step 3: Trades filters, notes search and strategy/instrument/setup grouping; PR #12, green CI and stable redeployment.
 - [x] Step 4: Server stats, Dashboard and independent financial fixtures; PR #13, green CI, stable redeployment.
 - [x] Step 5: Shared-card/edit/update widget implemented behind disabled TJ_WIDGET_HOST_VERIFIED flag; typed-send fallback retained.
-- [ ] Step 5: PR, final green CI and stable redeployment checkpoint.
+- [x] Step 5: PR #14, green CI on 378b15c and stable redeployment dpl_8hhX3AJQaryYXosCJScrUoGU8A5W; HTTPS checks pass.
 - [ ] User real-chat acceptance, followed by explicitly approved main merge/production release.
+
+### Development handoff (acceptance still pending)
+
+Stable web https://tjournal-slice-dev.vercel.app/ ; connector
+https://tjournal-slice-dev.vercel.app/mcp . PRs #10 → #11 → #12 → #13 → #14
+are stacked above #9, all drafts and unmerged. Main remains 68b2559.
+Final code commit 378b15c has green CI. Both host flags are false, development
+secret is encrypted only in Vercel, no paid add-on/custom domain enabled.
+Production journal content hashes are unchanged. Thirty synthetic development
+cases remain available. User real-chat/real-trade and host checks remain open;
+retain both temporary resources until their acceptance/teardown conditions above.

@@ -222,3 +222,25 @@ local bridge evidence, not a real ChatGPT host pass. Complete idea → executed 
 stop move → partial exit → close SQL journey preserves the same case, initial stop,
 original notes and five immutable events. Host/image flags remain false. Exact
 Project/connection instructions are in chatgpt-setup.md. Real acceptance is deferred.
+
+### Final stable development deployment checkpoint
+
+All five stacked steps have green code CI and were separately redeployed to the
+stable alias after healthy builds. Final source 378b15c18a18e77143f20243c1433c9e67da70b3,
+Vercel deployment dpl_8hhX3AJQaryYXosCJScrUoGU8A5W READY, preview target,
+https://tjournal-slice-dev.vercel.app/ . HTTPS home, MCP challenge and OAuth
+checks pass. Latest follow-up only records this checkpoint; deployed code matches.
+
+PR stack: #9 ← #10 updates ← #11 open/detail ← #12 filters ← #13 stats ← #14 widget.
+All remain drafts; main remains 68b255923831966b9f9c61c6a28ac70e5ff0c7bf. No production
+ChatGPT app, production Auth setting or production journal table was changed.
+Production hashes after development updates/seeding still match the baseline for
+9 entries, 1 strategy, 3 analyses and 1 attachment. No identity identifiers were
+exported for seeding; the authorised single-account private seed returned count 30.
+
+Vercel metadata confirms encrypted TJ_DEVELOPMENT_SECRET; TJ_PUBLIC_ORIGIN is
+https://tjournal-slice-dev.vercel.app; TJ_WIDGET_HOST_VERIFIED=false and
+TJ_CHAT_IMAGE_TRANSFER_VERIFIED=false. No paid option/custom domain enabled.
+Real ChatGPT OAuth completion, original upload bytes and first real trade remain
+unverified and deferred by the owner. Local simulated-host evidence does not
+change either flag. Both temporary resources stay up for the pending tests.
