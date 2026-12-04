@@ -15,6 +15,7 @@ if mode=='delete':
  print("alter table tj_development.journal_case_events disable trigger tj_dev_events_immutable;")
  print("delete from tj_development.journal_case_events where entry_id in (select id from tj_development.journal_entries where owner_id='%s' and product_fields->>'synthetic'='true');"%owner)
  print("delete from tj_development.journal_entries where owner_id='%s' and product_fields->>'synthetic'='true';"%owner)
+ print("delete from tj_development.journal_strategies s where owner_id='%s' and name in ('SYNTHETIC Breakout','SYNTHETIC Retest','SYNTHETIC Reversal') and not exists(select 1 from tj_development.journal_entries e where e.strategy_id=s.id);"%owner)
  print("alter table tj_development.journal_case_events enable trigger tj_dev_events_immutable;")
 else:
  print("select set_config('request.jwt.claim.sub','%s',true);"%owner)

@@ -10,7 +10,7 @@ export type Trade={
  drawing?:{basis?:string;entry?:string|null;stop?:string|null;targets?:string[]|null}|null;
  image_refs?:Array<{id?:string;object_path?:string;file_name?:string;filename?:string;image_url?:string;url?:string;status?:string}>;
 };
-export type TradeList={items:Trade[];environment:'development';next_offset?:number|null};
+export type TradeList={items:Trade[];environment:'development';facets?:Record<string,string[]>;filters?:Record<string,string>;next_offset?:number|null};
 export const unknown=(value:unknown)=>value===null||value===undefined||value===''?'Unknown':String(value);
 export function formatTime(value?:string|null){if(!value)return 'Unknown';const date=new Date(value);return Number.isNaN(date.getTime())?'Unknown':new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'}).format(date);}
 export function safeImageUrl(value?:string){if(!value)return null;try{const url=new URL(value);return url.protocol==='https:'?url.href:null;}catch{return null;}}
