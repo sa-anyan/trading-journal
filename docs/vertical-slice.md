@@ -7,12 +7,15 @@ and merged in that order after their verification passed.
 
 ## User acceptance
 
-The preview URL and its /mcp connection URL are recorded in the PR and final
-handoff after deployment. Use the exact deployment hostname for both.
+Preview: https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/
 
-1. Open the preview and sign in with your existing linked journal account.
+Connector: https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/mcp
+
+Use these exact hostnames for the test; alternate aliases are not the OAuth issuer.
+
+1. Open https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/ and sign in with your existing linked journal account.
 2. In ChatGPT, add a separate custom MCP connection named T-Journal Development,
-   using the preview URL followed by /mcp. Choose OAuth and sign in with the same
+   using https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/mcp. Choose OAuth and sign in with the same
    journal account. Keep the production Trading Journal Tools connection separate.
 3. In a new chat select the development connection and type: "Use tj_start."
 4. Provide one real trade, for example: "Draft this for TJ: [instrument],
@@ -67,10 +70,38 @@ Vercel returned target=production. Deployment dpl_8DQwo84tibbFupvuN1RB1TxQKgHG
 was cancelled and confirmed CANCELED. Its URL is not a working preview.
 Automatic approval review rejected the documented omit-target preview retry because
 this project had returned production and an unapproved release remained possible.
-No further deployment was attempted. A working Vercel preview is still blocked;
-the user must explicitly approve a release within this separate development project
-if its first deployment may be labelled production. This does not authorise a live
+At that checkpoint no further deployment was attempted. The user subsequently
+provided the project-specific approval below, resolving this blocker. This does not authorise a live
 Trading Journal Tools app update or production journal release.
 
 Production journal counts and content hashes after all three development migrations
 match the pre-migration baseline for entries, strategies, analyses and attachments.
+
+## Approved deployment and HTTPS checks — 4 December 2026
+
+The user approved only tjournal-slice-dev, even if Vercel labelled its first
+deployment production. Free-plan/default build settings only, no paid add-ons
+or custom domain. Existing encrypted variables were scoped to this project's
+preview and production labels without retrieving the signing secret. Image
+transfer was explicitly kept false. No production journal/Auth/app changes.
+
+Deployment dpl_4rMhH35sezV7qc5Hp3coLThBPAb8 is READY; Vercel target is null
+(preview), source 4608e7fddf5d7d6d833a64b62b2d3c1911ac7188, Next.js.
+Build ran with default 2 cores/8 GB and completed in approximately 24 seconds.
+The guide/checklist-only commit following deployment does not change deployed code.
+
+Live HTTPS checks passed:
+
+- Trades page: 200.
+- MCP POST initialize without credentials: 401 with the exact protected-resource URL.
+  Browser GET /mcp returns 405 because this is a POST-only MCP endpoint.
+- OAuth resource and authorization-server discovery: 200, exact deployment issuer.
+- Public-client registration: succeeds with an allowed ChatGPT HTTPS callback.
+- OAuth authorize: 200 sign-in form, Secure/HttpOnly CSRF cookie, no credentials entered.
+- Token endpoint: 400 for an invalid token request.
+- Trades API: 401 without credentials.
+
+No real ChatGPT OAuth completion or real trade is claimed by these checks.
+Follow the seven steps above and send the saved-trade result or exact error.
+Both temporary resources have pending teardown tasks in rebuild-checklist.md;
+they remain available for acceptance and are not shut down by this handoff.
