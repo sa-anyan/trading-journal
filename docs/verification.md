@@ -123,3 +123,13 @@ the operations guide. No new security warning was reported.
 This is a working backend/platform foundation with tested dashboard source. These
 remaining product/deployment boundaries mean the entire master vision is not yet
 fully accepted or complete.
+
+## 4 December 2026 — first development slice
+
+PRs #7 and #8 merged after green verification and explicit user approval. The new
+feature branch remains unmerged. Local checks pass: shared card 7/7, development
+web/OAuth/image 15/15, SQL atomic save/retry, membership/owner isolation, malformed
+card rejection, private image metadata, one-use OAuth codes and immutable history.
+TypeScript and optimized Next.js build passed. Synthetic browser evidence does not
+prove a real account login or real ChatGPT connection. Public host diagnostics are
+ready for user execution; widget/original-image results remain unverified.

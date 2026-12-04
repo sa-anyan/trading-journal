@@ -12,3 +12,7 @@ integrations/chatgpt/dist/
 integrations/chatgpt/.test-artifacts/
 backups/
 *.dump
+.dev-data/
+apps/web/node_modules/
+apps/web/.next/
+apps/web/.env.local
