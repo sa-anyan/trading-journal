@@ -142,3 +142,17 @@ remain identical after all three isolated development migrations.
 Vercel deployment is blocked, not passed: the first separate-development-project
 request was unexpectedly labelled production and was cancelled; automatic approval
 review rejected retrying the documented preview form. See vertical-slice.md.
+
+### Approved development deployment completed
+
+After explicit project-only approval, Vercel deployment
+dpl_4rMhH35sezV7qc5Hp3coLThBPAb8 is READY at https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/
+from 4608e7f (all CI green). Vercel classifies this attempt as preview (target null).
+No paid option or custom domain was enabled. Secret remains only in encrypted
+Vercel environment variables; image transfer remains false.
+HTTPS home/discovery/register/authorize checks passed; unauthenticated MCP POST
+returns 401 with resource metadata, invalid token requests return 400, anonymous
+Trades API returns 401. No account credentials entered and no trade written.
+GET /mcp is correctly 405 for the POST-only endpoint. Real ChatGPT save/read and
+original-image transfer remain user acceptance checks. Teardown of both temporary
+sites is queued after the relevant acceptance evidence. See vertical-slice.md.
