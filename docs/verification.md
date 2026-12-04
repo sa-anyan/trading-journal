@@ -205,3 +205,20 @@ DD1R, coverage and separate money. Twenty Node tests, seventeen web tests,
 TypeScript, optimized build and 30-record light/dark/mobile browser checks pass.
 The mobile table overflow found during QA was corrected with constrained panels.
 Screenshots step4-light/dark/mobile.png use synthetic fixtures, not real-chat acceptance.
+
+### Development step 5 — gated shared-card widget
+
+Widget resources/metadata remain absent with TJ_WIDGET_HOST_VERIFIED=false. When
+host-proven later, the skybridge resource renders the same structured card/markdown,
+redrafts edits through existing tools and sends the same signed request ID. Capture
+edits preserve authorised image references without returning expiring download URLs.
+No direct journal credential or external network access exists in the widget.
+
+Twenty-two contract/R/filter/widget tests and eighteen web/OAuth tests pass. Local
+simulated bridge QA verifies no writes on load/edit, inert malicious note markup,
+actual signed redraft, same request ID, dirty-card and duplicate-click guards and
+update dispatch. The screenshot step5-local-widget.png is explicitly synthetic
+local bridge evidence, not a real ChatGPT host pass. Complete idea → executed →
+stop move → partial exit → close SQL journey preserves the same case, initial stop,
+original notes and five immutable events. Host/image flags remain false. Exact
+Project/connection instructions are in chatgpt-setup.md. Real acceptance is deferred.

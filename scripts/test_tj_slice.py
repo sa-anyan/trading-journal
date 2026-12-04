@@ -91,6 +91,17 @@ with psycopg.connect(url) as c:
  assert row['lesson']=='Synthetic learning' and row['outcome']=='Unknown'
  denied('select public.tj_slice_update(%s,true)',(Jsonb(update('partial_close',{'exit':'110','close_fraction':'0.1'},5)),))
  assert len(rpc('select public.tj_slice_list()')['items'])==1
+
+ # Complete idea -> actual execution -> stop -> partial -> close, same case.
+ idea={**card,'request_id':str(uuid.uuid4()),'status':'Idea','trade_taken':False,'strategy':None}
+ captured=rpc('select public.tj_slice_send(%s,%s,true)',(idea['request_id'],Jsonb(idea)))
+ case=captured['entry_id'];rev=1
+ for action,changes in [('activate',{'trade_taken':True,'entry':'100','occurred_at':'2026-12-04T10:00:00Z'}),('move_stop',{'current_stop':'100'}),('partial_close',{'exit':'110','close_fraction':'0.5'}),('full_close',{'exit':'105','close_fraction':'0.5','lesson':'Wait for confirmation','occurred_at':'2026-12-04T14:00:00Z'})]:
+  draft={'kind':'update','case_id':case,'request_id':str(uuid.uuid4()),'expected_revision':rev,'action':action,'changes':{'user_note_raw':'Exact journey update',**changes}}
+  sent=rpc('select public.tj_slice_update(%s,true)',(Jsonb(draft),));rev+=1;assert sent['entry_id']==case and sent['revision']==rev
+ journey=next(t for t in rpc('select public.tj_slice_list()')['items'] if t['case_id']==case)
+ assert journey['status']=='Closed' and journey['stop']=='95' and journey['user_note_raw']==idea['user_note_raw'] and len(journey['timeline'])==5
+ assert len(rpc('select public.tj_slice_list()')['items'])==2
  denied("update tj_development.journal_case_events set action='rewritten'")
  c.execute('reset role')
  assert c.execute('select count(*) from public.journal_entries').fetchone()[0]==production
