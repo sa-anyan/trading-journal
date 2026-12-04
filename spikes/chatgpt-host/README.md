@@ -46,3 +46,22 @@ See ../../docs/host-spike.md for screenshots, exact results and the typed-send
 fallback. Finishing host verification requires a signed-in test session, explicit
 authorisation for the isolated development connection, and a test image supplied
 through that chat. Do not weaken the production bridge to work around this.
+
+## Temporary public user test (separate Site)
+
+The requested public test is now available at
+https://tjournal-host-test-20261204.saanyan002.chatgpt.site . Use `/test-mcp` for a
+no-auth custom connector and `/test-image.png` for the exact committed diagnostic
+image. The current account setup and copy/paste prompts are in
+`../../docs/host-test-guide.md`.
+
+This uses the portable probe.mjs engine and the separately bundled worker.mjs;
+the Node development server still works for local tests. `npm ci && npm run build`
+inside this directory builds the disposable Worker, using its own separate
+.openai/hosting.json. It has no production journal project identity or bindings.
+
+Public HTTPS initialization, tool/resource discovery, nonce callback and exact
+image download were verified. The actual ChatGPT widget and a user-uploaded
+original image are **still awaiting the user's real-host test**. Keep the Site up
+until results arrive, then record pass/fail and unpublish this development Site
+only. The production journal app is not changed.
