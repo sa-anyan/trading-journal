@@ -1,7 +1,8 @@
 # T-Journal confirmation-first rebuild — phase 0 plan
 
 4 December 2026. Audited main at `a769fb988b758860bdc723d322f1797819ed64c8`.
-Status: plan prepared; implementation awaits the product owner's **go**.
+Status: approved with amendments on 4 December 2026. Phase 1 and the host spike
+are authorised; every merge and production deployment needs a separate OK.
 
 **Recommendation:** Next.js, TypeScript and Tailwind for a new three-screen web
 app on Vercel; keep Supabase and the existing private Sites MCP server. The new
@@ -21,11 +22,12 @@ The prior release was merged to main; its Streamlit runtime was not fully verifi
 
 | Phase | Work and evidence required |
 | --- | --- |
-| 0 — Audit/plan | Record decisions and checklist; wait for go. No application, migration, production or archive-ref changes in this phase. |
+| 0 — Audit/plan | Approved. Record the product owner’s amendments in decisions.md. |
 | 1 — Preserve | Push `archive/streamlit-ui-2026-12` at the audited pre-replacement release; prepare an isolated legacy area. Keep the current UI usable until replacement login and historical/canonical read parity pass. |
-| 2 — Data/analytics | Add structured taxonomy/note/drawing fields, deterministic symbol/strategy normalisers, an owner-safe `tj_trades` read view and atomic confirmed-send/update commands. Preserve case and position IDs. Extend the existing server modules for R curves/drawdown, rolling 20-trade metrics, monthly/breakdown/discipline results and explicit coverage. Test retries, stale revisions, ownership and hand-calculated fixtures. |
-| 3 — ChatGPT | Expose only `tj_start`, `tj_draft_entry`, `tj_send_entry`, `tj_list_open`, `tj_draft_update`, `tj_send_update`, `tj_get_stats`. Keep legacy handlers internal. Build editable Apps SDK draft/update cards, position boxes and Send to TJ buttons; support typed confirmation. Drafts cause no journal, strategy, event or image writes. Return explicit stored/missing/failed image receipts. Keep instructions below 150 words and provide exact Project setup text. Verify widget callbacks in an actual supported host before claiming acceptance. |
-| 4 — Web/cutover | Build exactly Trades, Dashboard, and Open trades and ideas; shared detail drawer, filters/grouping, light/dark themes, same Supabase account and RLS. Show unknowns and verbatim versus AI notes distinctly. Verify login, sign-out, historical visibility and private images before removing Streamlit from the main app path. Prepare Vercel deployment and verify the resulting runtime. |
+| 1a — Host spike | Before phase 2, time-box to half a day. Test the skybridge button/callTool round trip and original chat image transfer in real ChatGPT. Report screenshots and exact evidence. Use markdown cards with typed send if the widget cannot be established. No production deployment. |
+| 2 — Thin vertical slice | Only tj_start + tj_draft_entry + tj_send_entry, the minimum additive taxonomy/note/drawing data, atomic confirmed send, tj_trades view and a basic authenticated Next.js Trades list. Preserve owner/case/position identity. Demonstrate one real user-confirmed trade saved from ChatGPT and visible in TJ before breadth. No dashboard, updates or advanced filters yet. |
+| 3 — ChatGPT completion (after slice) | Expose only `tj_start`, `tj_draft_entry`, `tj_send_entry`, `tj_list_open`, `tj_draft_update`, `tj_send_update`, `tj_get_stats`. Keep legacy handlers internal. Build editable Apps SDK draft/update cards, position boxes and Send to TJ buttons; support typed confirmation. Drafts cause no journal, strategy, event or image writes. Return explicit stored/missing/failed image receipts. Keep instructions below 150 words and provide exact Project setup text. Verify widget callbacks in an actual supported host before claiming acceptance. |
+| 4 — Dashboard/web completion (after slice) | Build exactly Trades, Dashboard, and Open trades and ideas; shared detail drawer, filters/grouping, light/dark themes, same Supabase account and RLS. Show unknowns and verbatim versus AI notes distinctly. Verify login, sign-out, historical visibility and private images before removing Streamlit from the main app path. Prepare Vercel deployment and verify the resulting runtime. |
 | 5 — Monitoring v2 | Deferred. No scheduler, provider subscription or paid service without an approved provider/cost proposal. v1 lists open trades on start/return and flags stale updates. |
 | 6 — Acceptance/release | Run legacy and new tests plus no-write-before-confirmation, duplicate-click, concurrent-update, image-failure, cross-owner and complete idea → active → management → closed journeys. Verify dashboard numbers against independent fixtures; separate local, integrated, host-tested and deployed evidence. |
 
@@ -42,8 +44,10 @@ the archive reference retains the exact original layout. No data/table deletion.
 
 Use Europe/London with DST-aware session rules, editable suggested categories and
 explicit unknowns. Mark stale after 24 hours without a management update as a
-review reminder, never a market/SL/TP conclusion. Keep reported R separate from
-verified monetary R; never count ideas or unknown outcomes as breakeven.
+review reminder, never a market/SL/TP conclusion. Use R (price) from known actual levels first, then R (reported), labelled separately.
+R-based win rate/expectancy/average/profit factor/drawdown/equity do not need P&L.
+Money metrics need known P&L/costs. Every chart discloses coverage; ideas and unknown
+outcomes never become breakeven.
 
 No product questions block phase 1. Before production cutover I will establish the
 existing Vercel account/project and permitted plan, prepare the deployment, and
@@ -51,3 +55,10 @@ request approval only for any required cost or production Auth configuration cha
 Apps SDK widget support, Project-level app availability and original-photo transfer
 must be tested rather than assumed. The existing private upload flow remains the
 fallback; a phrase cannot install or authorise an app.
+
+## Delivery checkpoints
+
+Use one feature branch/PR per phase. No main merge or production deployment without
+the product owner's OK. Report capability, preview/screenshots, tests and up to
+three decisions with recommendations at every checkpoint. Keep additions within
+the brief; record extras only under Later ideas in decisions.md.

@@ -2,9 +2,10 @@
 
 ## 4 December 2026 — confirmation-first rebuild
 
-These decisions are proposed from the repository audit. Implementation starts only
-after the product owner approves the plan with **go**. They supersede the previous
-save-partial-observations-immediately UX, not its stored history.
+The product owner approved implementation on 4 December 2026 with the amendments
+below. Those amendments override conflicting text from the original audit plan.
+They supersede the previous save-partial-observations-immediately UX, not its
+stored history.
 
 1. **Keep the backend; replace the frontend.** Use Next.js + TypeScript + Tailwind
    for exactly three authenticated screens. Vercel is the target host, subject to
@@ -49,13 +50,18 @@ save-partial-observations-immediately UX, not its stored history.
    Summaries do not alter the original. Draw long/short risk/reward boxes from known
    decimal levels; otherwise show Needs levels. Planned and actual levels are
    distinct; no synthetic candle data or invented missing entry/exit values.
-8. **Server computes all analytics.** Extend the existing finance/statistics domain
-   rather than implementing formulae in React or SQL projections. Separate actual,
-   simulated, reported-only and unknown samples. Missing monetary-risk/P&L facts
-   do not become verified R through a reported target. R and currency curves use
-   supported closed-trade facts and chronological exits; disclose coverage and
-   undefined denominators. Discipline tags describe association, not causal cost.
-   All filters apply to KPIs and charts consistently.
+8. **Price R is the primary dashboard measure (approved amendment).** For closed
+   actual trades use supported actual entry, initial stop and exit levels for
+   **R (price)**; otherwise use an explicitly user-reported result as **R (reported)**.
+   Never substitute a planned target for an exit or treat an unknown outcome as
+   breakeven. Monetary **R (money)** and P&L require known P&L and costs and remain
+   separately labelled. Win rate, expectancy, average R, profit factor in R,
+   drawdown in R and cumulative R must work without monetary P&L. Apply the same
+   selected R basis consistently to KPIs and charts. Disclose price/reported/unknown
+   counts and coverage on every chart (for example, 18 of 22 closed trades); a
+   mixed sample must remain visibly mixed. Unknown chronology cannot fabricate a
+   timed curve. Preserve decimal accounting and extend the existing server engine,
+   not React formulae. Discipline tags describe association, not causal cost.
 9. **London sessions and v1 reminders.** Use Europe/London as the product default
    without rewriting existing source timestamps. Version DST-aware named session
    windows; overlap takes precedence, out-of-session and unknown stay explicit.
@@ -68,6 +74,35 @@ save-partial-observations-immediately UX, not its stored history.
     recovery; remove it from the product entrypoint. No table, event or image is
     deleted. No paid monitoring, production Auth setting change or destructive
     action occurs without separate approval under the product owner's instruction.
+
+
+## Approved delivery amendments — 4 December 2026
+
+- **Host spike first:** after phase 1 and before phase 2, spend at most half a
+  working day proving a minimal text/html+skybridge widget button calls
+  window.openai.callTool in the real ChatGPT host, plus whether a user-uploaded
+  image reaches the tool as original bytes. Report plain-English results and
+  screenshots before further implementation. A standalone browser or mock bridge
+  is not host proof. If the widget is unsupported or cannot be verified, propose
+  a markdown draft card plus typed “send to TJ” fallback and continue that path;
+  record the exact limitation. No production deployment is authorised for the spike.
+- **Vertical slice first:** the next implementation phase delivers only tj_start,
+  tj_draft_entry and tj_send_entry → tj_trades → a basic Next.js Trades list.
+  Preserve room for the seven final tools but do not expose placeholders. The
+  product owner must be able to save one real trade from ChatGPT and see it in TJ
+  before dashboard, update and filter breadth is built. Never invent that trade.
+- **One feature branch and PR per phase:** no main merges or production deployment
+  without explicit product-owner OK. Existing December 2 deployment authorisation
+  does not override this new checkpoint. Each phase report includes what now works,
+  preview/screenshots, test results and at most three recommended decisions.
+- **Scope guard:** only the brief's three screens, seven final tools and required
+  data structures. Optional monitoring remains deferred. Record useful extras
+  below instead of implementing them.
+
+## Later ideas
+
+None added. Optional market-price monitoring remains the already-described v2,
+subject to provider/cost approval; it is not part of the current slice.
 
 ## Audit evidence
 
