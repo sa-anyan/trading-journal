@@ -192,3 +192,16 @@ instrument + exact-note intersection, grouping, clear/restore and mobile width.
 A local disposable SQL seed/delete check removes all thirty synthetic cases,
 events and unused fixture strategies while preserving the original historical
 fixture. No deployed synthetic records were deleted. See step3-filters.png.
+
+### Development step 4 — server statistics and Dashboard
+
+Exactly seven model-visible tools now include tj_get_stats. The authenticated
+Dashboard API and chat tool use one server statistics/filter implementation. R
+KPIs, equity, five breakdowns, histogram, planned/realised scatter, rolling20,
+monthly, discipline and separate-currency known-money results disclose coverage.
+Small samples and unknown dates/results are explicit. Independent arithmetic is
+recorded in stats-fixtures.md: [2,-1,0,1.5,-.5] verifies mean .4, win40%, PF7/3,
+DD1R, coverage and separate money. Twenty Node tests, seventeen web tests,
+TypeScript, optimized build and 30-record light/dark/mobile browser checks pass.
+The mobile table overflow found during QA was corrected with constrained panels.
+Screenshots step4-light/dark/mobile.png use synthetic fixtures, not real-chat acceptance.

@@ -112,7 +112,7 @@ Acceptance is deferred by the product owner; continue on development only.
 - [x] Step 1: Draft/list/send update tools, same-case timeline, revision conflict protection, partial/full close, outcome/lesson and 24h reminder.
 - [x] Step 1: CI green, screenshots, PR #10 and stable redeployment checkpoint.
 - [x] Step 2: Open trades and ideas, shared detail drawer, timeline, price/reported R; PR #11, green CI and stable redeployment.
-- [x] Step 3: Trades filters, notes search and strategy/instrument/setup grouping; PR/deploy checkpoint follows.
-- [ ] Step 4: Server stats, Dashboard and independent financial fixtures.
+- [x] Step 3: Trades filters, notes search and strategy/instrument/setup grouping; PR #12, green CI and stable redeployment.
+- [x] Step 4: Server stats, Dashboard and independent financial fixtures; PR/deploy checkpoint follows.
 - [ ] Step 5: Shared-card widget behind disabled host-verification flag, typed-send fallback.
 - [ ] User real-chat acceptance, followed by explicitly approved main merge/production release.
