@@ -13,6 +13,7 @@ import signal
 import re
 import time
 from urllib.request import urlopen
+from urllib.parse import urlparse,parse_qs
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -54,9 +55,11 @@ try:
    assert route.request.headers.get('authorization')=='Bearer '+token
    assert token not in route.request.url
    requests.append(route.request.url)
-   route.fulfill(json={"environment":"development","items":records})
+   filters={k:v[0] for k,v in parse_qs(urlparse(route.request.url).query).items()}
+   filtered=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {filterTrades,facets} from './integrations/tj-slice/filters.mjs';let s='';for await(const c of process.stdin)s+=c;const x=JSON.parse(s);console.log(JSON.stringify({environment:'development',items:filterTrades(x.items,x.filters),facets:facets(x.items)}));"],input=json.dumps({'items':records,'filters':filters}),cwd=ROOT.parents[1],text=True))
+   route.fulfill(json=filtered)
   page.route('https://auth.example.invalid/auth/v1/**',auth)
-  page.route('https://journal.example.invalid/api/trades',trades)
+  page.route('https://journal.example.invalid/api/trades*',trades)
   page.goto(BASE,wait_until='networkidle')
   page.get_by_label('Email',exact=True).fill('browser@example.invalid')
   page.get_by_label('Password',exact=True).fill('synthetic-test-password')
@@ -71,6 +74,15 @@ try:
   page.get_by_role('button',name='Switch to light mode').click()
   assert page.locator('html').get_attribute('data-theme')=='light'
   page.screenshot(path='/tmp/tjournal-synthetic-trades-desktop.png',full_page=False)
+  page.get_by_label('Instrument',exact=True).select_option('EURUSD')
+  page.wait_for_function("document.querySelectorAll('.trade-card').length===9")
+  page.get_by_label('Search notes',exact=True).fill('[SYNTHETIC] Fixture 04')
+  page.wait_for_function("document.querySelectorAll('.trade-card').length===1")
+  page.get_by_label('Group by',exact=True).select_option('strategy_name')
+  page.evaluate('window.scrollTo(0,0)')
+  page.screenshot(path='/tmp/tjournal-step3-filters.png',full_page=False)
+  page.get_by_role('button',name='Clear filters',exact=True).click()
+  page.wait_for_function("document.querySelectorAll('.trade-card').length===30")
   page.get_by_role('button',name='Open trades and ideas',exact=True).click()
   assert page.get_by_text('Taken · open',exact=True).count()==3
   assert page.get_by_text('Not taken · idea',exact=True).count()==3

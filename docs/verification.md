@@ -179,3 +179,16 @@ R tests cover long/short, initial-stop preservation, weighted partials, unknown 
 reported fallback. Fourteen Node tests, TypeScript, optimized build and synthetic
 30-record desktop/mobile navigation/drawer QA pass. Screenshots are synthetic
 browser fixtures generated from the same seed definition, not real account acceptance.
+
+### Development step 3 — Trades filters and grouping
+
+Server-side intersections cover strategy, instrument, asset class, setup, status,
+outcome, session, tags, inclusive London entry-date range and notes search (including
+immutable update lessons). Unknown entry dates are excluded when a date filter is
+active. One pure filter module will also serve Dashboard/chat stats. Facets retain
+the full authorised domain. Trades group by strategy, instrument or setup.
+Seventeen contract/filter/R tests and 30-record browser checks pass, including
+instrument + exact-note intersection, grouping, clear/restore and mobile width.
+A local disposable SQL seed/delete check removes all thirty synthetic cases,
+events and unused fixture strategies while preserving the original historical
+fixture. No deployed synthetic records were deleted. See step3-filters.png.
