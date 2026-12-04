@@ -99,6 +99,23 @@ stored history.
   data structures. Optional monitoring remains deferred. Record useful extras
   below instead of implementing them.
 
+## Spike outcome and implementation path
+
+The isolated host spike could not verify a real round trip because the available
+ChatGPT browser was signed out and no test image was attached. This is unverified,
+not a declaration that the platform lacks support. See host-spike.md for actual
+screenshots, seven local test results and the explicit completion procedure.
+The first slice will use the already-authorised markdown draft/typed-send fallback;
+widget capability remains optional until host-proven. No production app was changed.
+
+For the approved R hierarchy, price R needs actual entry, initial stop and exit
+levels plus direction, **not** monetary P&L, fees or position quantity. For long it
+is (exit − entry)/(entry − initial stop); for short it is
+(entry − exit)/(initial stop − entry). Partial exits use a supported weighted exit
+when their quantities are known; missing fill weights must not be guessed. When
+price R cannot be supported, use only an explicitly user-reported R, labelled as
+such. Neither planned target R nor an inferred exit can become a realised result.
+
 ## Later ideas
 
 None added. Optional market-price monitoring remains the already-described v2,

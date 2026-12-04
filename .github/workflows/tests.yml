@@ -46,4 +46,5 @@ jobs:
       - run: npm test --prefix integrations/chatgpt
         env:
           TJOURNAL_TEST_REST_URL: http://127.0.0.1:55433
+      - run: node --test spikes/chatgpt-host/server.test.mjs
       - run: npm run build --prefix integrations/chatgpt
