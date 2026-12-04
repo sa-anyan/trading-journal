@@ -10,3 +10,20 @@ test('missing chat image is reported as missing without fabricated bytes',async(
 test('image receipt hashes bounded downloaded bytes; a mocked URL is not host proof',async()=>{const bytes=new TextEncoder().encode('synthetic transport fixture, not a chart');const expected=createHash('sha256').update(bytes).digest('hex');let seen;const r=await rpc({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'tj_spike',arguments:{action:'image_probe',image:{download_url:'https://files.oaiusercontent.com/synthetic-test',file_id:'synthetic'},expected_sha256:expected}}},{fetcher:async(url,opts)=>{seen=opts;return new Response(bytes);}});assert.equal(r.result.structuredContent.sha256,expected);assert.equal(r.result.structuredContent.original_bytes_verified,true);assert.equal(r.result.structuredContent.journal_saved,false);assert.equal(seen.redirect,'error');});
 test('untrusted file URLs fail before any network call',async()=>{let fetches=0;const r=await rpc({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'tj_spike',arguments:{action:'image_probe',image:{download_url:'http://127.0.0.1:5432',file_id:'bad'}}}},{fetcher:async()=>{fetches++;throw Error('must not fetch');}});assert.equal(r.result.isError,true);assert.equal(fetches,0);});
 test('invalid callback and unknown tool return errors without writes',async()=>{assert.equal((await call('tools/call',{name:'tj_spike',arguments:{action:'callback'}})).result.isError,true);assert.equal((await call('tools/call',{name:'save_trade',arguments:{}})).result.isError,true);});
+
+// These transport checks remain development-server checks, never ChatGPT proof.
+import {start} from './server.mjs';
+import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
+test('public diagnostic image is exact and health endpoint discloses no journal writes',async()=>{
+ const server=start(0);await once(server,'listening');
+ const base='http://127.0.0.1:'+server.address().port;
+ try{
+  const manifest=await (await fetch(base+'/test-image.json')).json();
+  const response=await fetch(base+'/test-image.png');assert.equal(response.headers.get('content-type'),'image/png');
+  const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.length,4243);assert.equal(bytes.length,manifest.byte_size);assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.sha256);
+  assert.deepEqual(bytes,await readFile(new URL('./fixtures/tj-host-test.png',import.meta.url)));
+  const health=await (await fetch(base+'/health')).json();assert.equal(health.journal_writes,false);assert.equal(health.database_access,false);
+  const result=await (await fetch(base+'/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'tj_spike',arguments:{action:'callback',nonce:'http-fixture'}}})})).json();assert.equal(result.result.structuredContent.nonce,'http-fixture');
+ }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});

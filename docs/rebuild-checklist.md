@@ -13,11 +13,11 @@ state. Production Streamlit rendering was not verified by that merge alone.
 - [x] Phase 0: Receive **go**, including the five amendments recorded in decisions.md.
 - [x] Phase 1: Push archive/streamlit-ui-2026-12 at a769fb9, the pre-replacement release.
 - [x] Phase 1: Verify archive content and document safe UI-retirement gates in archive-streamlit-ui.md.
-- [x] Phase 1: Open preservation PR #7; unmerged, no production deployment. CI passed.
+- [x] Phase 1: Merge approved preservation PR #7, then approved spike PR #8 after green CI.
 - [x] Phase 1a: Run the time-boxed host spike and report actual access/local screenshots in host-spike.md.
 - [x] Phase 1a: Prepare isolated diagnostic, seven tests and typed-send fallback; no production changes.
-- [ ] Host acceptance: Signed-in ChatGPT widget/callTool round trip (blocked by test-session access).
-- [ ] Host acceptance: Original user-uploaded image hash/size transfer (no test image supplied).
+- [ ] Host acceptance: Signed-in ChatGPT widget/callTool round trip (public guide ready; user evidence pending).
+- [ ] Host acceptance: Original user-uploaded image hash/size transfer (exact synthetic image published; user evidence pending).
 - [ ] Phase 2a: Deliver only start → draft → send → tj_trades → basic Next.js Trades list.
 - [ ] Phase 2a: Product owner saves one real trade from ChatGPT and sees it in TJ before breadth.
 - [ ] Phase 2: Add typed taxonomy, aliases, note/drawing fields and owner-safe tj_trades.
@@ -82,3 +82,23 @@ Production migrations and deployment claims require successful staging checks.
 External market data needs an authorised provider and credentials. A generic chat
 attachment does not automatically supply its original bytes to a hosted tool.
 Those limitations must remain explicit rather than represented by fake data.
+
+## Temporary development resources — acceptance and teardown
+
+The user approved deployment only to Vercel project tjournal-slice-dev on
+4 December, including its possible production label. Free-plan defaults only;
+no paid add-ons or custom domain. TJ_CHAT_IMAGE_TRANSFER_VERIFIED remains false
+until the user returns a passing original-image test. TJ_DEVELOPMENT_SECRET stays
+only in Vercel encrypted environment variables, never in the repo or local files.
+
+- [ ] User accepts one real ChatGPT trade saved and visible in the Trades preview.
+- [ ] After host evidence returns, record widget/image pass or fail and close the
+  temporary host-test Site appgprj_6b12a481b3a481919b67101f1e4f23f6; verify its
+  anonymous diagnostic endpoint is unavailable. See host-test-guide.md.
+- [ ] After slice acceptance, tear down only Vercel project tjournal-slice-dev
+  (prj_C19ixoGvZmOIFOttjvszuogDTmu9), removing its deployments and encrypted
+  development environment variables; verify preview and /mcp are unavailable.
+  Use the supported project deletion flow; do not delete production resources.
+- [ ] Record both shutdown results in verification.md. Preserve accepted test
+  trades until a separate data-retention instruction; site teardown does not
+  authorise deleting database rows, buckets or production configuration.

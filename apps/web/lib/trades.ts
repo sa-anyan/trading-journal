@@ -1,0 +1,13 @@
+export type Trade={
+ id:string;case_id:string;position_id?:string|null;revision?:number;
+ status:string;instrument?:string|null;asset_class?:string|null;direction?:string|null;
+ strategy_name?:string|null;setup_type?:string|null;analysis_timeframe?:string|null;entry_timeframe?:string|null;session?:string|null;
+ entry?:string|null;stop?:string|null;targets?:string[]|null;opened_at?:string|null;closed_at?:string|null;
+ user_note_raw?:string|null;user_note_simple?:string[]|null;ai_note_simple?:string[]|null;
+ drawing?:{basis?:string;entry?:string|null;stop?:string|null;targets?:string[]|null}|null;
+ image_refs?:Array<{id?:string;filename?:string;image_url?:string;url?:string;status?:string}>;
+};
+export type TradeList={items:Trade[];environment:'development';next_offset?:number|null};
+export const unknown=(value:unknown)=>value===null||value===undefined||value===''?'Unknown':String(value);
+export function formatTime(value?:string|null){if(!value)return 'Unknown';const date=new Date(value);return Number.isNaN(date.getTime())?'Unknown':new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'}).format(date);}
+export function safeImageUrl(value?:string){if(!value)return null;try{const url=new URL(value);return url.protocol==='https:'?url.href:null;}catch{return null;}}

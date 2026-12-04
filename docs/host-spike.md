@@ -86,3 +86,16 @@ owner-only cloud preview is also available while the development server runs.
 - Existing CI is run by the phase PR; its actual result is checked separately.
 - No real-host widget pass, original-chat-image pass or production deployment is
   claimed. The prior production base64-storage test proves a different upload path.
+
+## Public user-run test ready — 4 December 2026
+
+The isolated, secret-free diagnostic is now publicly available. Follow
+[the numbered host-test guide](host-test-guide.md), including its exact synthetic
+PNG download, SHA-256 and receipt/screenshot requirements. Use /test-mcp rather
+than the platform-reserved /mcp path. Public HTTPS tool/resource/callback smoke
+checks pass; these are not a real ChatGPT widget or original-image pass.
+
+User evidence is pending. Keep this diagnostic online until the user returns it,
+then record pass/fail here and close only this temporary test Site. The slice uses
+the approved typed-send fallback meanwhile. The older localhost link above is
+historical and is not the user test URL.

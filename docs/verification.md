@@ -123,3 +123,36 @@ the operations guide. No new security warning was reported.
 This is a working backend/platform foundation with tested dashboard source. These
 remaining product/deployment boundaries mean the entire master vision is not yet
 fully accepted or complete.
+
+## 4 December 2026 — first development slice
+
+PRs #7 and #8 merged after green verification and explicit user approval. The new
+feature branch remains unmerged. Local checks pass: shared card 7/7, development
+web/OAuth/image 15/15, SQL atomic save/retry, membership/owner isolation, malformed
+card rejection, private image metadata, one-use OAuth codes and immutable history.
+TypeScript and optimized Next.js build passed. Synthetic browser evidence does not
+prove a real account login or real ChatGPT connection. Public host diagnostics are
+ready for user execution; widget/original-image results remain unverified.
+
+GitHub code-commit verification completed successfully for 221c5ce, including the
+historical real PostgREST gateway checks, all migrations, slice SQL checks, Node
+suites, web tests, TypeScript and optimized web build. Production journal hashes
+remain identical after all three isolated development migrations.
+
+Vercel deployment is blocked, not passed: the first separate-development-project
+request was unexpectedly labelled production and was cancelled; automatic approval
+review rejected retrying the documented preview form. See vertical-slice.md.
+
+### Approved development deployment completed
+
+After explicit project-only approval, Vercel deployment
+dpl_4rMhH35sezV7qc5Hp3coLThBPAb8 is READY at https://tjournal-slice-ni9dgs8jr-saanyan.vercel.app/
+from 4608e7f (all CI green). Vercel classifies this attempt as preview (target null).
+No paid option or custom domain was enabled. Secret remains only in encrypted
+Vercel environment variables; image transfer remains false.
+HTTPS home/discovery/register/authorize checks passed; unauthenticated MCP POST
+returns 401 with resource metadata, invalid token requests return 400, anonymous
+Trades API returns 401. No account credentials entered and no trade written.
+GET /mcp is correctly 405 for the POST-only endpoint. Real ChatGPT save/read and
+original-image transfer remain user acceptance checks. Teardown of both temporary
+sites is queued after the relevant acceptance evidence. See vertical-slice.md.

@@ -135,3 +135,12 @@ subject to provider/cost approval; it is not part of the current slice.
   R-series, rolling, monthly and discipline dashboard aggregates.
 - No application code, database migration, production setting or archive reference
   was changed for this audit. Baseline checks and final results are in the checklist.
+
+## Development isolation approved — 4 December 2026
+
+The user approved an isolated development schema and access functions inside the
+existing Supabase project after hosted branch creation was declined. The slice
+uses tj_development and a separate private development image bucket. Existing
+production journal records, sign-in settings and ChatGPT app are unchanged.
+The development preview uses the same verified journal account and membership.
+Original-image transfer remains disabled pending the user's exact-file host test.
