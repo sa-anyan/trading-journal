@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {enrichTrade} from './analytics.mjs';
+const base={status:'Closed',direction:'Long',entry:'100',stop:'95',exit:'110'};
+test('price R is primary without P&L and uses initial stop',()=>{const t=enrichTrade({...base,reported_r:'9',current_stop:'100'});assert.equal(t.realised_r,'2');assert.equal(t.r_basis,'R (price)');assert.equal(t.outcome,'Win');});
+test('weighted partial fills require complete known original fractions',()=>{assert.equal(enrichTrade({...base,exits:[{fraction:'0.5',price:'110'},{fraction:'0.5',price:'105'}]}).price_r,'1.5');assert.equal(enrichTrade({...base,exits:[{fraction:'0.5',price:'110'}]}).realised_r,null);});
+test('unknown is not breakeven; reported R is a separately labelled fallback',()=>{assert.equal(enrichTrade({...base,exit:null}).outcome,'Unknown');assert.equal(enrichTrade({...base,exit:null,reported_r:'-1'}).r_basis,'R (reported)');assert.equal(enrichTrade({...base,exit:'100'}).outcome,'Breakeven');assert.equal(enrichTrade({...base,status:'Idea'}).realised_r,null);});
+test('short price R and invalid zero risk are handled without guessing',()=>{assert.equal(enrichTrade({...base,direction:'Short',stop:'105',exit:'90'}).price_r,'2');assert.equal(enrichTrade({...base,stop:'100'}).price_r,null);});
