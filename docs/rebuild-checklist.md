@@ -1,5 +1,40 @@
 # T-Journal rebuild checklist
 
+## Confirmation-first rebuild (4 December 2026)
+
+The new build prompt starts a new delivery track; the completed December 2 work
+below is preserved as historical implementation evidence. PR #6 subsequently
+merged the backend/dashboard foundation into main at a769fb9. The old statements
+below about main and unmerged branches describe the earlier audit, not current Git
+state. Production Streamlit rendering was not verified by that merge alone.
+
+- [x] Phase 0: Read the requested repository sources and compare to current main.
+- [x] Phase 0: Record the one-page plan in rebuild-plan.md and decisions in decisions.md.
+- [x] Phase 0: Receive **go**, including the five amendments recorded in decisions.md.
+- [x] Phase 1: Push archive/streamlit-ui-2026-12 at a769fb9, the pre-replacement release.
+- [x] Phase 1: Verify archive content and document safe UI-retirement gates in archive-streamlit-ui.md.
+- [ ] Phase 1: Open the preservation phase PR (no merge or production deployment).
+- [ ] Phase 1a: Time-box real-ChatGPT widget/callTool and original-image spike; report screenshots before phase 2.
+- [ ] Phase 2a: Deliver only start → draft → send → tj_trades → basic Next.js Trades list.
+- [ ] Phase 2a: Product owner saves one real trade from ChatGPT and sees it in TJ before breadth.
+- [ ] Phase 2: Add typed taxonomy, aliases, note/drawing fields and owner-safe tj_trades.
+- [ ] Phase 2: Implement atomic idempotent confirmed sends; defer updates/analytics breadth until slice acceptance.
+- [ ] Analytics: R (price) first, R (reported) fallback, money separate; coverage on every chart.
+- [ ] Phase 3: Expose exactly seven tj_* tools and no legacy model-visible tools.
+- [ ] Phase 3: Implement editable draft/update widgets; no capture writes before send.
+- [ ] Phase 3: Verify image receipts/fallback, connection/install flow and Project instructions.
+- [ ] Phase 4: Build Trades, Dashboard, and Open trades and ideas with existing Auth/RLS.
+- [ ] Phase 4: Demonstrate login/read/private-image parity, then retire the old main UI path.
+- [ ] Phase 4: Deploy and verify the new web app; obtain separate approval for any cost or production Auth change.
+- [ ] Phase 5 (deferred): Obtain provider/cost approval before monitoring v2.
+- [ ] Phase 6: Verify full lifecycle, no-write drafts, widget confirmation, financial fixtures, legacy regressions, preservation and cross-owner isolation.
+- [ ] Phase 6: Publish honest local/integration/host/production evidence in verification.md.
+
+Audit baseline (4 December): Node 46 passed / 1 real-REST test explicitly skipped
+without its test-service environment variable. Python 15 passed, including the 14-section AppTest regression.
+The prior 47-test real REST acceptance result is historical evidence, not a claim
+that it was rerun in this audit. No implementation or live migration was attempted.
+
 ## Audit (2 December 2026)
 
 - [x] Inspect main, feature/chat-first-journal, PR #3 and PR #4.
