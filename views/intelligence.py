@@ -9,7 +9,7 @@ import streamlit as st
 from src.journal_client import JournalClient, JournalUnavailable, SITE
 from src.ui import section_label
 
-SECTIONS=["Command Centre","Market Observations","Active Opportunities","Trade Journal","Open Positions","Strategy Intelligence","Research Lab","Visual Evidence","Trading Psychology","Account Intelligence","Lessons and Playbook","Mentorship Centre","Data Quality","Settings","Imports and Exports"]
+SECTIONS=["Command Centre","ChatGPT Journal","Market Observations","Active Opportunities","Trade Journal","Open Positions","Strategy Intelligence","Research Lab","Visual Evidence","Trading Psychology","Account Intelligence","Lessons and Playbook","Mentorship Centre","Data Quality","Settings","Imports and Exports"]
 
 def schematic_figure(spec):
     if spec.get("basis") not in {"conceptual","schematic","approximate","calibrated"}:
@@ -123,7 +123,28 @@ def render(section="Command Centre"):
         cases=client.rows("journal_entries",order="updated_at.desc,id")
         positions=_positions(cases)
         if len(cases)==100: st.caption("Showing the most recent 100 cases. Use structured search in ChatGPT to retrieve older cases.")
-        if section=="Command Centre":
+        if section=="ChatGPT Journal":
+            st.markdown("### Capture a trade from conversation")
+            st.write("Upload your chart to ChatGPT and describe your thinking. Ask it to save a new journal case, not to assume a trade has been executed. At the end, send your outcome screenshot and notes with the same case ID.")
+            left,right=st.columns(2)
+            with left:
+                st.markdown("**Before entry**")
+                st.code("Save this drawing and my thoughts as a new journal case. Preserve my words, structure the setup, mark unknowns, and return its case ID.",language=None)
+            with right:
+                st.markdown("**After the trade**")
+                st.code("Update journal case [ID] with this outcome screenshot, actual trade results, management decisions and how I felt. Keep the original plan unchanged.",language=None)
+            st.link_button("Open private account connection / image upload",SITE)
+            st.caption("Original images require a successful storage receipt; if ChatGPT cannot transfer the bytes, use its private upload link. Plans are not counted as executed trades.")
+            if st.button("Refresh journal cases",key="chatgpt-refresh"): st.rerun()
+            st.subheader("Conversation journal inbox")
+            counts={}
+            for case in cases:
+                status=case.get("case_state",{}).get("lifecycle","observation")
+                counts[status]=counts.get(status,0)+1
+            a,b,c=st.columns(3)
+            a.metric("Cases in view",len(cases));b.metric("Open / planned",sum(counts.get(k,0) for k in ("watching","planned","pending_execution","executed","managing","partially_closed")));c.metric("Closed / reviewed",sum(counts.get(k,0) for k in ("closed","reviewed")))
+            st.caption("Select a case below to see its original drawing, plan, execution timeline, outcome evidence and reflections.")
+        elif section=="Command Centre":
             summary=client.request("/rest/v1/rpc/journal_dashboard","POST",{})
             a,b,c,d=st.columns(4)
             a.metric("Journal cases",summary["entries"]);b.metric("Strategies",summary["strategies"]);c.metric("Original images",summary["screenshots"]);d.metric("Open positions in view",sum(p.get("status") in {"executed","managing","partially_closed"} for p in positions))
