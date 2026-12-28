@@ -92,3 +92,7 @@ Mentorship events support analyst, mentor, psychology coach, risk advisor,
 researcher and performance auditor roles. Store verbatim transcripts only with
 explicit authorisation; otherwise label retrospective summaries. Do not diagnose
 or imply psychological causation from a financial outcome.
+
+## Two-stage capture workspace
+
+Streamlit → ChatGPT Journal presents capture instructions and a live case inbox. Before entry, create one case, preserve the original user reasoning and evidence, record a structured plan and return its ID. After the trade, retrieve that same ID, append explicitly confirmed executions, management and outcome review; preserve original plan and separate reported emotions from analyst inference. Unknown facts stay unknown. Never create a second case merely to record an outcome. Use private upload fallback if original bytes are unavailable; report actual storage receipt only. Refresh the workspace to view saved records. No trade data belongs in the public GitHub repository.
